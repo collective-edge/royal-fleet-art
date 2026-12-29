@@ -1,0 +1,16 @@
+# macOS & Editor Metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Local Build, Cache & Scratch Artifacts
+dist/
+/tmp/
+.claude/
+__pycache__/
+*.pyc
+.swiftpm/

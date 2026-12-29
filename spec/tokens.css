@@ -1,0 +1,353 @@
+/* ==========================================================================
+   ROYAL AMBULANCE · RIVIAN-GRADE CEL-SHADED FLEET & AUTOMOTIVE HMI TOKENS
+   Version: 1.0.0  |  1:1 CSS mirror of spec/tokens.json (W3C DTCG)
+   Aligned with royal-brand-kit v2.0 & Collective Edge Type System v1.0
+   ========================================================================== */
+
+:root {
+  /* ---- Brand & Livery Raw Tokens ---- */
+  --royal-primary:            #43205B;
+  --royal-brand:              #572E72;
+  --royal-dark:               #2F193B;
+  --royal-light:              #8260A2;
+  --royal-accent-bright:      #A782CA;
+  --royal-accent-soft:        #D29EF8;
+  --royal-surface-tint:       #FAF5FD;
+  --royal-surface-tint-2:     #F0E1FD;
+
+  --cel-ink-outer:            #181A1E;
+  --cel-ink-inner:            #23232A;
+  --livery-white:             #F7F8FA;
+  --livery-ice-silver:        #D8DFE6;
+  --livery-charcoal:          #2A2D33;
+  --livery-ucsf-blue:         #1F4E8C;
+  --livery-lens-crimson:      #E55353;
+  --livery-lens-amber:        #F07328;
+
+  /* ---- Royal Event Medical / Burning Man Extension Tokens ---- */
+  --event-playa-yellow:       #FFBF00;
+  --event-brc-gold:           #E8CE44;
+  --event-sign-red:           #AF1D1E;
+  --event-playa-dust:         #C8B9A2;
+
+  /* ---- Shared Neutral Ladder ---- */
+  --neutral-obsidian-950:     #070709;
+  --neutral-obsidian-900:     #0E0F11;
+  --neutral-obsidian-850:     #15171C;
+  --neutral-obsidian-800:     #1C1F26;
+  --neutral-obsidian-750:     #242832;
+  --neutral-ink:              #23232A;
+  --neutral-secondary:        #565860;
+  --neutral-tertiary:         #6D6D77;
+  --neutral-dimmed:           #8A8B93;
+  --neutral-border:           #D0D0D6;
+  --neutral-hairline:         #E4E4E9;
+  --neutral-tint:             #F0F1F4;
+  --neutral-canvas-light:     #F6F4F9;
+  --neutral-white:            #FFFFFF;
+
+  /* ---- Canonical Semantic EMS Telemetry (raw steps) ---- */
+  --ems-crimson-light:        #B0322B;
+  --ems-crimson-dark:         #E55353;
+  --ems-crimson-night:        #C44848;
+  --ems-crimson-tint-light:   #FDE9E6;
+  --ems-crimson-tint-dark:    rgba(229, 83, 83, 0.18);
+
+  --ems-amber-fill-light:     #B5821A;
+  --ems-amber-text-light:     #926603;
+  --ems-amber-lens-dark:      #F07328;
+  --ems-amber-text-dark:      #E9B457;
+  --ems-amber-night:          #C48A3B;
+  --ems-amber-tint-light:     #FFEFDD;
+  --ems-amber-tint-dark:      rgba(240, 115, 40, 0.18);
+
+  --ems-emerald-light:        #1E7A4D;
+  --ems-emerald-dark:         #56B580;
+  --ems-emerald-night:        #469468;
+  --ems-emerald-tint-light:   #DAF8DF;
+  --ems-emerald-tint-dark:    rgba(86, 181, 128, 0.18);
+
+  --ems-o2-light:             #0E7490;
+  --ems-o2-dark:              #38BDF8;
+  --ems-o2-night:             #2E90B8;
+  --ems-o2-tint-light:        #E0F7FA;
+  --ems-o2-tint-dark:         rgba(56, 189, 248, 0.18);
+
+  --ems-shore-light:          #4338CA;
+  --ems-shore-dark:           #818CF8;
+  --ems-shore-night:          #6A73CC;
+  --ems-shore-tint-light:     #EEF2FF;
+  --ems-shore-tint-dark:      rgba(129, 140, 248, 0.18);
+
+  --ems-ucsf-light:           #1F4E8C;
+  --ems-ucsf-dark:            #4F93E8;
+  --ems-ucsf-night:           #3F76BA;
+  --ems-ucsf-tint-light:      #E3F0FF;
+  --ems-ucsf-tint-dark:       rgba(79, 147, 232, 0.18);
+
+  /* ---- Typography ---- */
+  --font-display:             'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-ui:                  'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono:                ui-monospace, 'SF Mono', 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --fw-regular:               400;
+  --fw-semibold:              600;
+  --fw-bold:                  700;
+  --fw-extrabold:             800;
+
+  --fs-hmi-speed:             56px;
+  --fs-display-hero:          40px;
+  --fs-h1:                    32px;
+  --fs-h2:                    24px;
+  --fs-h3:                    20px;
+  --fs-hmi-control:           18px;
+  --fs-telemetry-lg:          28px;
+  --fs-telemetry-md:          18px;
+  --fs-telemetry-sm:          13px;
+  --fs-body:                  16px;
+  --fs-body-sm:               14px;
+  --fs-caption:               12px;
+  --fs-eyebrow:               11px;
+
+  /* ---- Spacing (4/8px Grid) ---- */
+  --space-1:                  4px;
+  --space-2:                  8px;
+  --space-3:                  12px;
+  --space-4:                  16px;
+  --space-5:                  20px;
+  --space-6:                  24px;
+  --space-8:                  32px;
+  --space-10:                 40px;
+  --space-12:                 48px;
+  --space-16:                 64px;
+
+  /* ---- Ergonomic Touch Targets ---- */
+  --touch-incab-min:          64px;
+  --touch-incab-primary:      72px;
+  --touch-incab-gap:          12px;
+  --touch-mobile-min:         48px;
+  --touch-mobile-pill:        56px;
+
+  /* ---- Radii ---- */
+  --radius-xs:                6px;
+  --radius-sm:                10px;
+  --radius-md:                14px;
+  --radius-lg:                20px;
+  --radius-xl:                26px;
+  --radius-pill:              999px;
+
+  /* ---- Elevation & Glass Blur ---- */
+  --blur-sm:                  10px;
+  --blur-md:                  16px;
+  --blur-lg:                  24px;
+  --shadow-card:              0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-hud:               0 18px 48px rgba(0, 0, 0, 0.38);
+  --shadow-rig-drop:          drop-shadow(0 16px 26px rgba(0, 0, 0, 0.42));
+
+  /* ---- Motion & Timing Budgets ---- */
+  --dur-instant:              120ms;
+  --dur-fast:                 200ms;
+  --dur-doors:                320ms;
+  --dur-cutaway:              380ms;
+  --dur-xray:                 420ms;
+  --dur-mode-shift:           520ms;
+  --dur-code3-cycle:          667ms;
+
+  --ease-standard:            cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate:          cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sharp:               cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-linear:              linear;
+}
+
+/* ==========================================================================
+   THEME 1: OBSIDIAN NIGHT (In-Cab Default & Mobile Dark)
+   ========================================================================== */
+:root,
+[data-theme="obsidian"] {
+  --bg-canvas:                #0E0F11;
+  --bg-surface-1:             #15171C;
+  --bg-surface-2:             #1C1F26;
+  --bg-surface-3:             #242832;
+  --bg-glass:                 rgba(18, 20, 26, 0.78);
+  --border-default:           rgba(130, 96, 162, 0.26);
+  --border-subtle:            rgba(255, 255, 255, 0.08);
+
+  --text-primary:             #F7F8FA;
+  --text-secondary:           #C9CBD6;
+  --text-muted:               #8E909E;
+
+  --accent-primary:           #A782CA;
+  --accent-fill:              #572E72;
+  --accent-on-fill:           #FFFFFF;
+  --focus-ring:               #FFFFFF;
+
+  --status-code3:             var(--ems-crimson-dark);
+  --status-code3-tint:        var(--ems-crimson-tint-dark);
+  --status-caution:           var(--ems-amber-text-dark);
+  --status-caution-lens:      var(--ems-amber-lens-dark);
+  --status-caution-tint:      var(--ems-amber-tint-dark);
+  --status-ready:             var(--ems-emerald-dark);
+  --status-ready-tint:        var(--ems-emerald-tint-dark);
+  --status-o2:                var(--ems-o2-dark);
+  --status-o2-tint:           var(--ems-o2-tint-dark);
+  --status-shore:             var(--ems-shore-dark);
+  --status-shore-tint:        var(--ems-shore-tint-dark);
+  --status-ucsf:              var(--ems-ucsf-dark);
+  --status-ucsf-tint:         var(--ems-ucsf-tint-dark);
+
+  --ground-shadow:            radial-gradient(ellipse at center, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0) 72%);
+  --stage-rim-glow:           radial-gradient(circle at 50% 30%, rgba(87, 46, 114, 0.42), rgba(14, 15, 17, 0.96) 72%);
+  --rig-filter:               drop-shadow(0 18px 26px rgba(0, 0, 0, 0.52));
+  --tracking-dark-bonus:      0.005em;
+}
+
+/* ==========================================================================
+   THEME 2: DAYLIGHT CRISP (High-Glare California Sun In-Cab & Mobile)
+   ========================================================================== */
+[data-theme="daylight"],
+[data-theme="light"] {
+  --bg-canvas:                #F6F4F9;
+  --bg-surface-1:             #FFFFFF;
+  --bg-surface-2:             #FAF5FD;
+  --bg-surface-3:             #F0E1FD;
+  --bg-glass:                 rgba(255, 255, 255, 0.86);
+  --border-default:           #D0D0D6;
+  --border-subtle:            #E4E4E9;
+
+  --text-primary:             #23232A;
+  --text-secondary:           #565860;
+  --text-muted:               #6D6D77;
+
+  --accent-primary:           #572E72;
+  --accent-fill:              #43205B;
+  --accent-on-fill:           #FFFFFF;
+  --focus-ring:               #23232A;
+
+  --status-code3:             var(--ems-crimson-light);
+  --status-code3-tint:        var(--ems-crimson-tint-light);
+  --status-caution:           var(--ems-amber-text-light);
+  --status-caution-lens:      var(--ems-amber-fill-light);
+  --status-caution-tint:      var(--ems-amber-tint-light);
+  --status-ready:             var(--ems-emerald-light);
+  --status-ready-tint:        var(--ems-emerald-tint-light);
+  --status-o2:                var(--ems-o2-light);
+  --status-o2-tint:           var(--ems-o2-tint-light);
+  --status-shore:             var(--ems-shore-light);
+  --status-shore-tint:        var(--ems-shore-tint-light);
+  --status-ucsf:              var(--ems-ucsf-light);
+  --status-ucsf-tint:         var(--ems-ucsf-tint-light);
+
+  --ground-shadow:            radial-gradient(ellipse at center, rgba(35, 35, 42, 0.24) 0%, rgba(35, 35, 42, 0) 72%);
+  --stage-rim-glow:           radial-gradient(circle at 50% 25%, rgba(240, 225, 253, 0.85), rgba(246, 244, 249, 1) 74%);
+  --rig-filter:               drop-shadow(0 12px 18px rgba(35, 35, 42, 0.22));
+  --tracking-dark-bonus:      0em;
+}
+
+/* ==========================================================================
+   THEME 3: NIGHT-SHIFT LOW-GLARE (Dark-Adapted EMS Cabin, <=15 cd/m2)
+   ========================================================================== */
+[data-theme="night-shift"] {
+  --bg-canvas:                #070709;
+  --bg-surface-1:             #0D0E12;
+  --bg-surface-2:             #13141A;
+  --bg-surface-3:             #191B23;
+  --bg-glass:                 rgba(10, 11, 15, 0.88);
+  --border-default:           rgba(130, 96, 162, 0.22);
+  --border-subtle:            rgba(212, 207, 199, 0.08);
+
+  --text-primary:             #D4CFC7;
+  --text-secondary:           #9D9793;
+  --text-muted:               #858082;
+
+  --accent-primary:           #9B7BB8;
+  --accent-fill:              #43205B;
+  --accent-on-fill:           #D4CFC7;
+  --focus-ring:               #D4CFC7;
+
+  --status-code3:             var(--ems-crimson-night);
+  --status-code3-tint:        rgba(196, 72, 72, 0.16);
+  --status-caution:           var(--ems-amber-night);
+  --status-caution-lens:      var(--ems-amber-night);
+  --status-caution-tint:      rgba(196, 138, 59, 0.16);
+  --status-ready:             var(--ems-emerald-night);
+  --status-ready-tint:        rgba(70, 148, 104, 0.16);
+  --status-o2:                var(--ems-o2-night);
+  --status-o2-tint:           rgba(46, 144, 184, 0.16);
+  --status-shore:             var(--ems-shore-night);
+  --status-shore-tint:        rgba(106, 115, 204, 0.16);
+  --status-ucsf:              var(--ems-ucsf-night);
+  --status-ucsf-tint:         rgba(63, 118, 186, 0.16);
+
+  --ground-shadow:            radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0) 72%);
+  --stage-rim-glow:           radial-gradient(circle at 50% 30%, rgba(67, 32, 91, 0.22), rgba(7, 7, 9, 0.98) 72%);
+  --rig-filter:               brightness(0.76) contrast(0.96) saturate(0.88) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
+  --tracking-dark-bonus:      0.005em;
+}
+
+/* ==========================================================================
+   THEME 4: ROYAL BRAND SURFACE (Executive & Brand Band Mode)
+   ========================================================================== */
+[data-theme="royal"] {
+  --bg-canvas:                #2F193B;
+  --bg-surface-1:             #3B204B;
+  --bg-surface-2:             #47275B;
+  --bg-surface-3:             #572E72;
+  --bg-glass:                 rgba(47, 25, 59, 0.82);
+  --border-default:           rgba(240, 225, 253, 0.24);
+  --border-subtle:            rgba(255, 255, 255, 0.12);
+
+  --text-primary:             #FFFFFF;
+  --text-secondary:           #DDDDE3;
+  --text-muted:               #C5B3D6;
+
+  --accent-primary:           #D29EF8;
+  --accent-fill:              #572E72;
+  --accent-on-fill:           #FFFFFF;
+  --focus-ring:               #FFFFFF;
+
+  --status-code3:             var(--ems-crimson-dark);
+  --status-code3-tint:        var(--ems-crimson-tint-dark);
+  --status-caution:           var(--ems-amber-text-dark);
+  --status-caution-lens:      var(--ems-amber-lens-dark);
+  --status-caution-tint:      var(--ems-amber-tint-dark);
+  --status-ready:             var(--ems-emerald-dark);
+  --status-ready-tint:        var(--ems-emerald-tint-dark);
+  --status-o2:                var(--ems-o2-dark);
+  --status-o2-tint:           var(--ems-o2-tint-dark);
+  --status-shore:             var(--ems-shore-dark);
+  --status-shore-tint:        var(--ems-shore-tint-dark);
+  --status-ucsf:              var(--ems-ucsf-dark);
+  --status-ucsf-tint:         var(--ems-ucsf-tint-dark);
+
+  --ground-shadow:            radial-gradient(ellipse at center, rgba(16, 6, 24, 0.78) 0%, rgba(16, 6, 24, 0) 72%);
+  --stage-rim-glow:           radial-gradient(circle at 50% 26%, rgba(130, 96, 162, 0.48), rgba(47, 25, 59, 0.98) 74%);
+  --rig-filter:               drop-shadow(0 18px 26px rgba(16, 6, 24, 0.56));
+  --tracking-dark-bonus:      0.005em;
+}
+
+/* ---- Utility Classes ---- */
+.tnum {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.telemetry-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Enforce zero synthetic italics across Montserrat house rules */
+.royal-hmi-root,
+.royal-hmi-root * {
+  font-synthesis: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-doors: 0ms;
+    --dur-cutaway: 0ms;
+    --dur-xray: 0ms;
+    --dur-mode-shift: 0ms;
+  }
+}

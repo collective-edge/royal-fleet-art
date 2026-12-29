@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Royal Ambulance — Rivian-Grade Fleet Design System &amp; QA Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="spec/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-ui, 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif);
+      background: var(--bg-canvas, #0E0F11);
+      color: var(--text-primary, #F7F8FA);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 240ms ease, color 240ms ease;
+    }
+    .wrap {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 24px 24px 80px;
+    }
+
+    /* Header & Global 4-Surface QA Switcher */
+    .hub-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-default, rgba(130, 96, 162, 0.26));
+      margin-bottom: 28px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-lockup svg {
+      width: 40px;
+      height: 40px;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    html[data-theme="daylight"] .brand-lockup svg,
+    html[data-theme="light"] .brand-lockup svg { color: var(--royal-primary, #43205B); }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-primary, #A782CA);
+    }
+    h1 {
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+    h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin: 52px 0 6px;
+      text-wrap: balance;
+    }
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary, #C9CBD6);
+      margin-bottom: 20px;
+      max-width: 780px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface-1);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .pill-btn:hover { border-color: var(--accent-primary); }
+    .pill-btn.active {
+      background: var(--accent-fill, #572E72);
+      border-color: var(--accent-primary, #A782CA);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+
+    /* Hero Prototype Launch Cards */
+    .launch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+    .launch-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px;
+      border-radius: 24px;
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-default);
+      text-decoration: none;
+      color: var(--text-primary);
+      overflow: hidden;
+      transition: transform 220ms var(--ease-decelerate, ease), border-color 180ms ease, box-shadow 220ms ease;
+    }
+    .launch-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-hud, 0 18px 48px rgba(0, 0, 0, 0.36));
+    }
+    .launch-card.featured {
+      background:
+        radial-gradient(ellipse 80% 70% at 88% 12%, rgba(87, 46, 114, 0.35), transparent 65%),
+        var(--bg-surface-1);
+    }
+    .launch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .launch-card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 6px 0;
+      letter-spacing: -0.015em;
+    }
+    .launch-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .launch-thumb {
+      width: 124px;
+      height: 78px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: var(--rig-filter);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .micro-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .launch-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    /* Quick Doc Strip */
+    .quick-docs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .doc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: all 140ms ease;
+    }
+    .doc-chip:hover { border-color: var(--accent-primary); }
+    .doc-chip code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-primary);
+    }
+
+    /* === SECTION 1: FLEET ANGLE EXPLORER (ALL 6 FLEETS) === */
+    .explorer-shell {
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: 26px;
+      padding: 22px;
+    }
+    .explorer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+    }
+    .explorer-stage-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 920px) { .explorer-stage-grid { grid-template-columns: 1fr; } }
+
+    .hero-qa-box {
+      position: relative;
+      min-height: 360px;
+      border-radius: 20px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 36px;
+      overflow: hidden;
+    }
+    .hero-qa-shadow {
+      position: absolute;
+      bottom: 22px;
+      width: 76%;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--ground-shadow);
+      pointer-events: none;
+    }
+    .hero-qa-img {
+      position: relative;
+      max-width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      filter: var(--rig-filter);
+      transition: opacity 180ms ease;
+    }
+    .hero-qa-caption {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .angle-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 10px;
+    }
+    .angle-card {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: all 150ms ease;
+    }
+    .angle-card:hover { border-color: var(--accent-primary); }
+    .angle-card.active {
+      border-color: var(--accent-primary);
+      background: rgba(87, 46, 114, 0.24);
+      box-shadow: 0 0 0 1px var(--accent-primary);
+    }
+    .angle-card img {
+      width: 100%;
+      height: 76px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .angle-card strong { display: block; font-size: 11.5px; font-weight: 700; }
+    .angle-card span { display: block; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* === SECTION 2: PIXEL-LOCK REGISTRATION SCRUBBER === */
+    .scrubber-card {
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: 24px;
+      padding: 22px;
+    }
+    .scrubber-stage {
+      position: relative;
+      min-height: 360px;
+      border-radius: 18px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin: 16px 0;
+      overflow: hidden;
+    }
+    .pair-wrap {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+    }
+    .pair-wrap img {
+      grid-area: 1 / 1;
+      max-width: min(680px, 100%);
+      max-height: 340px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      user-select: none;
+    }
+    .pair-wrap img.pair-b {
+      clip-path: inset(0 calc(100% - var(--wipe, 52%)) 0 0);
+    }
+    .pair-beam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--wipe, 52%);
+      width: 2px;
+      background: var(--accent-primary, #A782CA);
+      box-shadow: 0 0 14px var(--accent-primary, #A782CA);
+      pointer-events: none;
+    }
+    .scrubber-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .scrubber-controls input[type="range"] {
+      width: 240px;
+      accent-color: var(--accent-primary);
+    }
+
+    /* === SECTION 3: 10 EQUIPMENT BADGES GALLERY === */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+      gap: 14px;
+    }
+    .badge-card {
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .badge-scale-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      min-height: 104px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+    .badge-card h3 { font-size: 14px; font-weight: 800; }
+    .badge-card p { font-size: 12px; color: var(--text-secondary); }
+
+    /* === SECTION 4: WEBSITE & EVENT MEDICAL / BURNING MAN PREVIEW === */
+    .extension-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+    }
+    .ext-card {
+      border-radius: 24px;
+      border: 1px solid var(--border-default);
+      overflow: hidden;
+      background: var(--bg-surface-1);
+      display: flex;
+      flex-direction: column;
+    }
+    .ext-hero {
+      position: relative;
+      min-height: 230px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .ext-hero.playa-bg {
+      background:
+        radial-gradient(circle at 52% 28%, rgba(255, 191, 0, 0.22), rgba(67, 32, 91, 0.84) 50%, #120F18 100%);
+    }
+    .ext-hero.ucsf-bg {
+      background:
+        radial-gradient(ellipse 85% 65% at 50% 18%, rgba(79, 147, 232, 0.34), rgba(47, 25, 59, 0.88) 56%, #12141E 100%);
+    }
+    .ext-hero img {
+      max-height: 175px;
+      max-width: 48%;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.45));
+    }
+    .ext-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ext-body h3 { font-size: 17px; font-weight: 800; }
+    .ext-body p { font-size: 13px; color: var(--text-secondary); }
+
+    /* === SECTION 5: LIVE DESIGN TOKEN MATRIX (CLICK-TO-COPY) === */
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .token-card {
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: all 140ms ease;
+    }
+    .token-card:hover { border-color: var(--accent-primary); transform: translateY(-1px); }
+    .token-swatch {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .token-meta strong { display: block; font-size: 12px; font-weight: 700; }
+    .token-meta code { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-primary); }
+    .token-meta span { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+
+    /* === SECTION 6: SPEC SUITE INDEX === */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .spec-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 150ms ease;
+    }
+    .spec-card:hover { border-color: var(--accent-primary); }
+    .spec-card code { font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary); }
+    .spec-card strong { font-size: 14px; font-weight: 800; }
+    .spec-card p { font-size: 12px; color: var(--text-secondary); }
+
+    /* Toast */
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--royal-brand, #572E72);
+      border: 1px solid var(--accent-primary);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 200ms ease;
+      z-index: 90;
+    }
+    .copy-toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-default);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER -->
+    <header class="hub-header">
+      <div class="brand-lockup">
+        <svg viewBox="0 0 692.1 692.1" aria-hidden="true">
+          <path fill="currentColor" d="M47.8,346.1c0-171.1,144-308.5,317.3-297.7,148.6,9.2,269.5,130.1,278.7,278.7,10.8,173.4-126.7,317.3-297.7,317.3h0c-164.7-.2-298.1-133.6-298.3-298.3ZM0,346.1c0,191.1,154.9,346.1,346.1,346.1s346.1-154.9,346.1-346.1S537.2,0,346.1,0,0,154.9,0,346.1"/>
+          <path fill="currentColor" d="M396.4,392.6l55.3,36.4-29.9,45.5-47.7-31.4v57.1h-54.4v-57.1l-47.7,31.4-29.9-45.5,55.3-36.4-55.3-36.4,29.9-45.5,47.7,31.4v-57h54.4v57.1l47.7-31.4,29.9,45.5-55.3,36.3ZM582.1,224.9c-13.6,0-24.6,11-24.6,24.6,0,8.1,4,15.7,10.7,20.3-53.8,40.1-100.8,6.8-102.2-54.6,13.5-2.4,22.4-15.2,20.1-28.7-2.4-13.5-15.2-22.4-28.7-20.1-13.5,2.4-22.4,15.2-20.1,28.7,1.6,9.2,8.3,16.7,17.2,19.4h0c-19.8,59.7-93.5,41.5-101.8-40h0c13.2-3.2,21.3-16.5,18.1-29.7-2.7-11-12.4-18.7-23.7-18.8h0c-13.6,0-24.5,11.2-24.4,24.8,0,11.3,7.8,21.1,18.8,23.7h0c-8.3,81.4-82,100-101.8,40h0c12.9-4,20.2-17.7,16.2-30.6-4-12.9-17.7-20.2-30.6-16.2-12.9,4-20.2,17.7-16.2,30.6,2.7,8.7,10,15.3,19,16.9-1.4,61.5-48.1,94.7-102.2,54.6,11.3-7.6,14.3-23,6.7-34.3-7.6-11.3-23-14.3-34.3-6.7-11.3,7.6-14.3,23-6.7,34.3,4.3,6.3,11.2,10.4,18.9,10.9,43.2,52.1,30.8,190.3,20.4,223.5-4.3,3.7-5,10.1-1.7,14.7,17.8,21.1,118,31.2,218.1,31.1h0c100,0,200.3-10.2,218.1-31.1,3.3-4.6,2.6-11-1.7-14.7-10.4-33.1-23.1-171.4,20.4-223.5,13.5-.5,24.1-11.9,23.6-25.5-.5-13.5-11.9-24.1-25.5-23.6h0"/>
+        </svg>
+        <div>
+          <div class="eyebrow">Royal Ambulance · Rivian-Grade Fleet Art &amp; HMI System</div>
+          <h1>Design Specification Hub &amp; Interactive QA Workbench</h1>
+        </div>
+      </div>
+
+      <div class="pills" id="theme-switcher" role="group" aria-label="4-Surface Zero-Halo QA Theme Switcher">
+        <button class="pill-btn active" data-set-theme="obsidian">Obsidian (#0E0F11)</button>
+        <button class="pill-btn" data-set-theme="royal">Royal Purple (#2F193B)</button>
+        <button class="pill-btn" data-set-theme="daylight">Daylight (#F6F4F9)</button>
+        <button class="pill-btn" data-set-theme="night-shift">Night-Shift (#070709)</button>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE PROTOTYPE LAUNCHERS -->
+    <section aria-label="Interactive Prototypes">
+      <div class="launch-grid">
+        <a class="launch-card featured" href="prototypes/incab-hmi.html">
+          <div class="launch-top">
+            <div>
+              <div class="eyebrow">15.6" Landscape Automotive Display</div>
+              <h3>In-Cab Infotainment HMI Simulator</h3>
+              <p>Rivian Gen-2 16:9 cockpit featuring all 5 fleet lines + Playa Event Medical, X-Ray sweep slider, patient-bay cutaway hotspots, dual-zone Bay HVAC, Code-3 emergency lightbar mode, and NHTSA Drive lockouts.</p>
+            </div>
+            <img class="launch-thumb" src="cutouts/hero/RoyalBoxFront34.png" alt="Type III ALS Box" />
+          </div>
+          <div class="tag-row">
+            <span class="micro-tag">64px Glove Dock</span>
+            <span class="micro-tag">X-Ray Sweep</span>
+            <span class="micro-tag">NHTSA Drive Lockout</span>
+            <span class="micro-tag">Code-3 90 FPM</span>
+          </div>
+          <div class="launch-cta">Launch In-Cab HMI Simulator →</div>
+        </a>
+
+        <a class="launch-card featured" href="prototypes/mobile-app.html">
+          <div class="launch-top">
+            <div>
+              <div class="eyebrow">iOS 390×844 &amp; Live Activity Ecosystem</div>
+              <h3>Crew Mobile Companion Simulator</h3>
+              <p>Vertical cel-shaded Bay Area vehicle stage with time-of-day sky atmospheres, tactile quick actions, pull-up clinical telemetry sheet, rotating GPS map pins, and live-synced iOS Widgets &amp; Dynamic Island.</p>
+            </div>
+            <img class="launch-thumb" src="cutouts/hero/RoyalCCTBoxFront34.png" alt="Type III CCT Box" />
+          </div>
+          <div class="tag-row">
+            <span class="micro-tag">Phone Frame + Full-Bleed</span>
+            <span class="micro-tag">Bay Area GPS Pins</span>
+            <span class="micro-tag">Dynamic Island Live</span>
+          </div>
+          <div class="launch-cta">Launch Mobile Companion Simulator →</div>
+        </a>
+      </div>
+
+      <div class="quick-docs">
+        <a class="doc-chip" href="spec/08-website-and-collateral-cookbook.md" style="border-color:var(--accent-primary);"><span>Copy-Paste for royal-website &amp; Collateral</span><code>spec/08</code></a>
+        <a class="doc-chip" href="HANDOFF.md"><span>Team &amp; GitHub Handoff</span><code>HANDOFF.md</code></a>
+        <a class="doc-chip" href="docs/ASSET-QA-REPORT.md"><span>Asset QA Report</span><code>ASSET-QA-REPORT.md</code></a>
+        <a class="doc-chip" href="spec/tokens.css"><span>CSS Tokens</span><code>tokens.css</code></a>
+        <a class="doc-chip" href="spec/hotspots.json"><span>Hotspots &amp; Baselines</span><code>hotspots.json</code></a>
+      </div>
+    </section>
+
+    <!-- SECTION 1: FLEET ANGLE EXPLORER -->
+    <h2>1. Complete Multi-Angle Fleet Explorer &amp; 4-Surface Zero-Halo QA</h2>
+    <p class="section-sub">Select any Royal Ambulance fleet family — including UCSF Benioff Children’s CCT, NICU Stork, and Event Medical / Burning Man — then switch the 4-surface theme above to audit zero-halo cel-ink edges across every angle.</p>
+
+    <div class="explorer-shell">
+      <div class="explorer-bar">
+        <div class="pills" id="fleet-picker">
+          <button class="pill-btn active" data-fleet="als">ALS · Type III Old Box (Legacy)</button>
+          <button class="pill-btn" data-fleet="cct">CCT · All-Purple Box</button>
+          <button class="pill-btn" data-fleet="nicu">NICU · Stork Box</button>
+          <button class="pill-btn" data-fleet="bls">BLS · Type II Van</button>
+          <button class="pill-btn" data-fleet="ucsf">UCSF · Peds CCT Box</button>
+          <button class="pill-btn" data-fleet="event">Event Medical · Playa</button>
+        </div>
+        <span id="fleet-count" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">7 Transparent RGBA PNGs</span>
+      </div>
+
+      <div class="explorer-stage-grid">
+        <div class="hero-qa-box">
+          <div class="hero-qa-shadow"></div>
+          <img class="hero-qa-img" id="exp-hero-img" src="cutouts/hero/RoyalBoxFront34.png" alt="Selected Fleet Angle" />
+          <div class="hero-qa-caption">
+            <span id="exp-caption-title">Type III Old Box (Legacy) — Front 3/4 Master</span>
+            <span id="exp-caption-file">cutouts/hero/RoyalBoxFront34.png</span>
+          </div>
+        </div>
+
+        <div class="angle-thumbs" id="exp-thumbs"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: PIXEL-LOCK REGISTRATION SCRUBBER -->
+    <h2>2. Pixel-Lock Registration Scrubber (Doors · Mechanical X-Ray · Bay Cutaways)</h2>
+    <p class="section-sub">Drag the clip-path wipe beam across any paired asset to verify exact chassis, wheel, and Royal livery lock between solid and open/cutaway states.</p>
+
+    <div class="scrubber-card">
+      <div class="pills" id="pair-picker">
+        <button class="pill-btn active" data-pair="boxXray">ALS Side ↔ X-Ray</button>
+        <button class="pill-btn" data-pair="vanXray">BLS Van Side ↔ X-Ray</button>
+        <button class="pill-btn" data-pair="boxRear">ALS Rear ↔ Doors Open</button>
+        <button class="pill-btn" data-pair="vanRear">BLS Rear ↔ Doors Open</button>
+        <button class="pill-btn" data-pair="cctRear">CCT Rear ↔ Doors Open</button>
+        <button class="pill-btn" data-pair="nicuRear">NICU Rear ↔ Doors Open</button>
+        <button class="pill-btn" data-pair="ucsfRear">UCSF Rear ↔ Doors Open</button>
+        <button class="pill-btn" data-pair="brcRear">BRC B-3 Rear ↔ Doors Open</button>
+        <button class="pill-btn" data-pair="boxTop">ALS Roof ↔ Bay Cutaway</button>
+        <button class="pill-btn" data-pair="vanTop">BLS Roof ↔ Bay Cutaway</button>
+        <button class="pill-btn" data-pair="cctTop">CCT Roof ↔ Bay Cutaway</button>
+        <button class="pill-btn" data-pair="nicuTop">NICU Roof ↔ Bay Cutaway</button>
+        <button class="pill-btn" data-pair="ucsfTop">UCSF Roof ↔ Bay Cutaway</button>
+        <button class="pill-btn" data-pair="brcTop">BRC B-3 Roof ↔ Bay Cutaway</button>
+      </div>
+
+      <div class="scrubber-stage">
+        <div class="pair-wrap" id="pair-wrap" style="--wipe: 52%;">
+          <img id="pair-img-a" src="cutouts/hero/RoyalBoxSideProfile.png" alt="Pair Base Asset" />
+          <img id="pair-img-b" class="pair-b" src="cutouts/hero/RoyalBoxMechanicalXRay.png" alt="Pair Overlay Asset" />
+          <div class="pair-beam"></div>
+        </div>
+      </div>
+
+      <div class="scrubber-controls">
+        <div>
+          <strong id="pair-label" style="font-size:13.5px;">Type III Old Box (Legacy) — Side Profile ↔ Mechanical X-Ray</strong>
+          <div id="pair-files" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">RoyalBoxSideProfile.png ↔ RoyalBoxMechanicalXRay.png</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <label for="wipe-slider" style="font-size:12px;font-weight:700;color:var(--text-secondary);">Reveal Wipe:</label>
+          <input type="range" id="wipe-slider" min="0" max="100" value="52" />
+          <span id="wipe-pct" style="font-family:var(--font-mono);font-size:12px;font-weight:700;min-width:36px;">52%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: 10 EQUIPMENT STORYTELLING BADGES -->
+    <h2>3. Authentic Royal Clinical &amp; Field Equipment Badges (10 Assets · 96px · 56px · 38px)</h2>
+    <p class="section-sub">Every clinical and special-ops badge matches Royal Ambulance’s real hardware — from Ferno powered cots and Zoll X Series monitors to neonatal isolettes, transport ventilators, ALS jump bags, and P25 dispatch radios.</p>
+
+    <div class="badges-grid" id="badges-grid"></div>
+
+    <!-- SECTION 4: WEBSITE & EVENT MEDICAL / BURNING MAN DESIGN LANGUAGE PREVIEW -->
+    <h2>4. Website &amp; Event Medical / Burning Man Design Language Extensions</h2>
+    <p class="section-sub">How the exact same <code>#181A1E</code> cel-ink contour + <code>#43205B</code> Royal Purple system scales seamlessly from in-cab automotive HMI to hospital partner web pages and Black Rock City / Playa festival medical ops.</p>
+
+    <div class="extension-grid">
+      <article class="ext-card">
+        <div class="ext-hero playa-bg">
+          <img src="cutouts/hero/RoyalBRCFront34.png" alt="Official Burning Man Black Rock City EMS Ambulance Unit B-3" style="max-width:34%;" />
+          <img src="cutouts/hero/RoyalEventUTVFront34.png" alt="Royal Event Medical Playa UTV" style="max-width:31%;" />
+          <img src="cutouts/hero/RoyalEventMedTentFront34.png" alt="Royal Event Medical Field Tent" style="max-width:31%;" />
+        </div>
+        <div class="ext-body">
+          <div class="eyebrow">Event Medical · Burning Man / Playa Spec (spec/07)</div>
+          <h3>Black Rock City EMS (Unit B-3) &amp; Festival Medical Operations ("Care anywhere")</h3>
+          <p>Official 2025 Burning Man <strong>Black Rock City EMS Unit B-3</strong> (exclusive golden-yellow <code>#E8CE44</code> diagonal wrap, full-width cab brow lightbar &amp; BRC/Royal crest), paired with Royal’s clean full-purple (<code>#43205B</code> / <code>#8260A2</code>) &amp; white 6×6 Medical UTV and Field Aid Station Tent (1,390 patients · 15 days).</p>
+          <div class="tag-row" style="margin-top:4px;">
+            <span class="micro-tag">BRC Unit B-3 · 6 Angles + Cutaway</span>
+            <span class="micro-tag">Full-Purple 6×6 UTV · 3 Angles</span>
+            <span class="micro-tag">Full-Purple Field Aid Tent</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="ext-card">
+        <div class="ext-hero ucsf-bg">
+          <img src="cutouts/hero/RoyalUCSFFront34.png" alt="UCSF Benioff Children's CCT Box" />
+          <img src="cutouts/hero/RoyalNICUFront34.png" alt="NICU Stork Specialty Box" />
+        </div>
+        <div class="ext-body">
+          <div class="eyebrow">Hospital Partnership &amp; Website Storytelling</div>
+          <h3>UCSF Benioff Pediatric CCT &amp; NICU Stork Suites</h3>
+          <p>Complete multi-angle exterior and roof-off isolette/pediatric ICU bay cutaways allow <code>royal-website</code>, hospital RFP decks, and executive briefs to share one unmistakable illustrated fleet language.</p>
+          <div class="tag-row" style="margin-top:4px;">
+            <span class="micro-tag">6 Angles per Rig</span>
+            <span class="micro-tag">Isolette + Ventilator Badges</span>
+            <span class="micro-tag">Zero-Halo on White &amp; Dark</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- SECTION 5: LIVE DESIGN TOKEN MATRIX -->
+    <h2>5. Live Design Token Matrix (Click Any Token to Copy)</h2>
+    <p class="section-sub">Rendered directly from <code>spec/tokens.css</code> (1:1 mirror of W3C DTCG <code>spec/tokens.json</code> and <code>royal-brand-kit</code> v2.0). Click any tile to copy its CSS variable and hex value.</p>
+
+    <div class="token-grid" id="token-grid"></div>
+
+    <!-- SECTION 6: SPECIFICATION SUITE & ENGINEERING HANDOFF -->
+    <h2>6. Complete Specification Suite &amp; Engineering Handoff</h2>
+    <p class="section-sub">Zero-placeholder design-level specifications ready for automotive HMI, iOS/Android mobile, web engineering, and brand/creative teams.</p>
+
+    <div class="spec-grid">
+      <a class="spec-card" href="HANDOFF.md"><code>HANDOFF.md</code><strong>Master Team &amp; GitHub Handoff Guide</strong><p>Folder-by-folder Desktop kit guide, Figma/Web/iOS recipes, and how to extend the library.</p></a>
+      <a class="spec-card" href="docs/ASSET-QA-REPORT.md"><code>docs/ASSET-QA-REPORT.md</code><strong>Programmatic &amp; Visual Asset QA Report</strong><p>Dimensions, zero-halo edge purity, pixel-lock alignment metrics, and ground-plane baselines.</p></a>
+      <a class="spec-card" href="spec/00-overview-and-architecture.md"><code>spec/00-overview-and-architecture.md</code><strong>Overview &amp; Surface Architecture</strong><p>Product surface matrix, fleet taxonomy, and shared cel-shaded asset pipeline.</p></a>
+      <a class="spec-card" href="spec/01-design-system-tokens.md"><code>spec/01-design-system-tokens.md</code><strong>Design System Tokens &amp; 4 Themes</strong><p>Royal Purple hierarchy, EMS telemetry semantics, Montserrat/Mono type scale, and touch targets.</p></a>
+      <a class="spec-card" href="spec/02-cel-shading-art-direction.md"><code>spec/02-cel-shading-art-direction.md</code><strong>Cel-Shading Art Direction Bible</strong><p>Camera rigs, ink weights, 2-step cel lighting, ground-contact shadow math, and prompt locks.</p></a>
+      <a class="spec-card" href="spec/03-incab-hmi-spec.md"><code>spec/03-incab-hmi-spec.md</code><strong>15.6" In-Cab Infotainment HMI Spec</strong><p>Exact 88px/56px/360px grid zones, NHTSA moving-vehicle lockouts, and night-shift luminance caps.</p></a>
+      <a class="spec-card" href="spec/04-mobile-companion-spec.md"><code>spec/04-mobile-companion-spec.md</code><strong>Mobile Companion &amp; WidgetKit Spec</strong><p>iOS/Android vertical hero stage, rotating GPS dispatch pins, Widgets, and Dynamic Island.</p></a>
+      <a class="spec-card" href="spec/05-motion-and-interaction-spec.md"><code>spec/05-motion-and-interaction-spec.md</code><strong>Motion &amp; Interaction Choreography</strong><p>Spring physics, easing curves, 320–520ms cross-dissolves, 90 FPM Code-3 flash, and reduced-motion.</p></a>
+      <a class="spec-card" href="spec/06-engineering-handoff.md"><code>spec/06-engineering-handoff.md</code><strong>Engineering Handoff &amp; Platform Contracts</strong><p>React, SwiftUI, Jetpack Compose, Mapbox/MapKit bearing contracts, and WCAG AA/AAA QA gates.</p></a>
+      <a class="spec-card" href="spec/07-design-language-extensions.md"><code>spec/07-design-language-extensions.md</code><strong>Website, Equipment &amp; Burning Man Extensions</strong><p>How Royal’s cel-shaded system extends cohesively to web storytelling, gear specs, and Playa ops.</p></a>
+      <a class="spec-card" href="spec/08-website-and-collateral-cookbook.md" style="border-color:var(--accent-primary);"><code>spec/08-website-and-collateral-cookbook.md</code><strong>Copy-Paste for royal-website &amp; Collateral</strong><p>Drop-in Astro 6 + CSS token &amp; MapLibre GL Royal OS components for royal-website, plus Figma/Keynote/Canva deck &amp; collateral recipes.</p></a>
+    </div>
+
+    <footer>
+      <span>Royal Ambulance · Rivian-Grade Cel-Shaded Fleet Art &amp; HMI Design System</span>
+      <span>Built for In-Cab HMI · Crew Mobile · Web · Event Medical / Playa · Powered by Collective Edge</span>
+    </footer>
+  </div>
+
+  <div class="copy-toast" id="copy-toast">Copied!</div>
+
+  <script>
+    // === 4-SURFACE GLOBAL THEME SWITCHER ===
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.documentElement.setAttribute('data-theme', btn.dataset.setTheme);
+        document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // === FLEET ANGLE EXPLORER DATA ===
+    const FLEETS = {
+      als: [
+        { label: 'Front 3/4 Hero', file: 'cutouts/hero/RoyalBoxFront34.png' },
+        { label: 'Side Profile', file: 'cutouts/hero/RoyalBoxSideProfile.png' },
+        { label: 'Mechanical X-Ray', file: 'cutouts/hero/RoyalBoxMechanicalXRay.png' },
+        { label: 'Rear 3/4 Closed', file: 'cutouts/hero/RoyalBoxRear34.png' },
+        { label: 'Rear Doors Open', file: 'cutouts/hero/RoyalBoxRear34DoorsOpen.png' },
+        { label: 'Top-Down Roof', file: 'cutouts/hero/RoyalBoxTopDown.png' },
+        { label: 'Patient Bay Cutaway', file: 'cutouts/hero/RoyalBoxCabinTopDown.png' }
+      ],
+      cct: [
+        { label: 'Front 3/4 Hero', file: 'cutouts/hero/RoyalCCTBoxFront34.png' },
+        { label: 'Side Profile', file: 'cutouts/hero/RoyalCCTBoxSideProfile.png' },
+        { label: 'Rear 3/4 Closed', file: 'cutouts/hero/RoyalCCTBoxRear34.png' },
+        { label: 'Rear Doors Open', file: 'cutouts/hero/RoyalCCTBoxRear34DoorsOpen.png' },
+        { label: 'Top-Down Roof', file: 'cutouts/hero/RoyalCCTBoxTopDown.png' },
+        { label: 'CCT Bay Cutaway', file: 'cutouts/hero/RoyalCCTBoxCabinTopDown.png' }
+      ],
+      nicu: [
+        { label: 'Front 3/4 Hero', file: 'cutouts/hero/RoyalNICUFront34.png' },
+        { label: 'Side Profile', file: 'cutouts/hero/RoyalNICUSideProfile.png' },
+        { label: 'Rear 3/4 Closed', file: 'cutouts/hero/RoyalNICURear34.png' },
+        { label: 'Rear Doors Open', file: 'cutouts/hero/RoyalNICURear34DoorsOpen.png' },
+        { label: 'Top-Down Roof', file: 'cutouts/hero/RoyalNICUTopDown.png' },
+        { label: 'Isolette Cutaway', file: 'cutouts/hero/RoyalNICUCabinTopDown.png' }
+      ],
+      bls: [
+        { label: 'Front 3/4 Hero', file: 'cutouts/hero/RoyalVanFront34.png' },
+        { label: 'Side Profile', file: 'cutouts/hero/RoyalVanSideProfile.png' },
+        { label: 'Mechanical X-Ray', file: 'cutouts/hero/RoyalVanMechanicalXRay.png' },
+        { label: 'Rear 3/4 Closed', file: 'cutouts/hero/RoyalVanRear34.png' },
+        { label: 'Rear Doors Open', file: 'cutouts/hero/RoyalVanRear34DoorsOpen.png' },
+        { label: 'Top-Down Roof', file: 'cutouts/hero/RoyalVanTopDown.png' },
+        { label: 'Van Bay Cutaway', file: 'cutouts/hero/RoyalVanCabinTopDown.png' }
+      ],
+      ucsf: [
+        { label: 'Front 3/4 Hero', file: 'cutouts/hero/RoyalUCSFFront34.png' },
+        { label: 'Side Profile', file: 'cutouts/hero/RoyalUCSFSideProfile.png' },
+        { label: 'Rear 3/4 Closed', file: 'cutouts/hero/RoyalUCSFRear34.png' },
+        { label: 'Rear Doors Open', file: 'cutouts/hero/RoyalUCSFRear34DoorsOpen.png' },
+        { label: 'Top-Down Roof', file: 'cutouts/hero/RoyalUCSFTopDown.png' },
+        { label: 'Pediatric Cutaway', file: 'cutouts/hero/RoyalUCSFCabinTopDown.png' }
+      ],
+      event: [
+        { label: 'BRC Unit B-3 · Front 3/4', file: 'cutouts/hero/RoyalBRCFront34.png' },
+        { label: 'BRC Unit B-3 · Side Profile', file: 'cutouts/hero/RoyalBRCSideProfile.png' },
+        { label: 'BRC Unit B-3 · Rear Closed', file: 'cutouts/hero/RoyalBRCRear34.png' },
+        { label: 'BRC Unit B-3 · Doors Open', file: 'cutouts/hero/RoyalBRCRear34DoorsOpen.png' },
+        { label: 'BRC Unit B-3 · Roof Crest', file: 'cutouts/hero/RoyalBRCTopDown.png' },
+        { label: 'BRC Unit B-3 · Bay Cutaway', file: 'cutouts/hero/RoyalBRCCabinTopDown.png' },
+        { label: 'Playa UTV · Front 3/4', file: 'cutouts/hero/RoyalEventUTVFront34.png' },
+        { label: 'Playa UTV · Side Profile', file: 'cutouts/hero/RoyalEventUTVSideProfile.png' },
+        { label: 'Playa UTV · Top-Down Pin', file: 'cutouts/hero/RoyalEventUTVTopDown.png' },
+        { label: 'Field Medical Aid Tent', file: 'cutouts/hero/RoyalEventMedTentFront34.png' }
+      ]
+    };
+
+    let activeFleet = 'als';
+    let activeAngleIdx = 0;
+
+    function renderFleetExplorer() {
+      const items = FLEETS[activeFleet];
+      if (activeAngleIdx >= items.length) activeAngleIdx = 0;
+      const cur = items[activeAngleIdx];
+
+      document.getElementById('fleet-count').textContent = `${items.length} Transparent RGBA PNGs`;
+      document.getElementById('exp-hero-img').src = cur.file;
+      document.getElementById('exp-caption-title').textContent = cur.label;
+      document.getElementById('exp-caption-file').textContent = cur.file;
+
+      const grid = document.getElementById('exp-thumbs');
+      grid.innerHTML = items.map((item, idx) => `
+        <button class="angle-card ${idx === activeAngleIdx ? 'active' : ''}" data-angle-idx="${idx}">
+          <img src="${item.file}" alt="${item.label}" />
+          <strong>${item.label}</strong>
+          <span>${item.file.split('/').pop()}</span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('[data-angle-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeAngleIdx = Number(btn.dataset.angleIdx);
+          renderFleetExplorer();
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-fleet]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFleet = btn.dataset.fleet;
+        activeAngleIdx = 0;
+        document.querySelectorAll('[data-fleet]').forEach(b => b.classList.toggle('active', b === btn));
+        renderFleetExplorer();
+      });
+    });
+    renderFleetExplorer();
+
+    // === PIXEL-LOCK REGISTRATION SCRUBBER ===
+    const PAIRS = {
+      boxXray:  { label: 'Type III Old Box (Legacy) — Side Profile ↔ Mechanical X-Ray', a: 'cutouts/hero/RoyalBoxSideProfile.png', b: 'cutouts/hero/RoyalBoxMechanicalXRay.png' },
+      vanXray:  { label: 'Type II BLS Van — Side Profile ↔ Mechanical X-Ray', a: 'cutouts/hero/RoyalVanSideProfile.png', b: 'cutouts/hero/RoyalVanMechanicalXRay.png' },
+      boxRear:  { label: 'Type III Old Box (Legacy) — Rear Closed ↔ Patient Doors Open', a: 'cutouts/hero/RoyalBoxRear34.png', b: 'cutouts/hero/RoyalBoxRear34DoorsOpen.png' },
+      vanRear:  { label: 'Type II BLS Van — Rear Closed ↔ Patient Doors Open', a: 'cutouts/hero/RoyalVanRear34.png', b: 'cutouts/hero/RoyalVanRear34DoorsOpen.png' },
+      cctRear:  { label: 'Type III All-Purple CCT — Rear Closed ↔ ICU Doors Open', a: 'cutouts/hero/RoyalCCTBoxRear34.png', b: 'cutouts/hero/RoyalCCTBoxRear34DoorsOpen.png' },
+      nicuRear: { label: 'NICU Stork Box — Rear Closed ↔ Isolette Doors Open', a: 'cutouts/hero/RoyalNICURear34.png', b: 'cutouts/hero/RoyalNICURear34DoorsOpen.png' },
+      ucsfRear: { label: 'UCSF Benioff Peds CCT — Rear Closed ↔ Pediatric Doors Open', a: 'cutouts/hero/RoyalUCSFRear34.png', b: 'cutouts/hero/RoyalUCSFRear34DoorsOpen.png' },
+      brcRear:  { label: 'Black Rock City EMS (Unit B-3) — Rear Closed ↔ Doors Open', a: 'cutouts/hero/RoyalBRCRear34.png', b: 'cutouts/hero/RoyalBRCRear34DoorsOpen.png' },
+      boxTop:   { label: 'Type III Old Box (Legacy) — Roof Crown ↔ Patient Bay Cutaway', a: 'cutouts/hero/RoyalBoxTopDown.png', b: 'cutouts/hero/RoyalBoxCabinTopDown.png' },
+      vanTop:   { label: 'Type II BLS Van — Roof Crown ↔ Van Bay Cutaway', a: 'cutouts/hero/RoyalVanTopDown.png', b: 'cutouts/hero/RoyalVanCabinTopDown.png' },
+      cctTop:   { label: 'Type III All-Purple CCT — Roof Crown ↔ CCT Bay Cutaway', a: 'cutouts/hero/RoyalCCTBoxTopDown.png', b: 'cutouts/hero/RoyalCCTBoxCabinTopDown.png' },
+      nicuTop:  { label: 'NICU Stork Box — Roof Crown ↔ Isolette Bay Cutaway', a: 'cutouts/hero/RoyalNICUTopDown.png', b: 'cutouts/hero/RoyalNICUCabinTopDown.png' },
+      ucsfTop:  { label: 'UCSF Benioff Peds CCT — Roof Crown ↔ Pediatric Cutaway', a: 'cutouts/hero/RoyalUCSFTopDown.png', b: 'cutouts/hero/RoyalUCSFCabinTopDown.png' },
+      brcTop:   { label: 'Black Rock City EMS (Unit B-3) — Roof Crest ↔ BRC Bay Cutaway', a: 'cutouts/hero/RoyalBRCTopDown.png', b: 'cutouts/hero/RoyalBRCCabinTopDown.png' }
+    };
+
+    const wipeSlider = document.getElementById('wipe-slider');
+    const pairWrap = document.getElementById('pair-wrap');
+    function setPair(key) {
+      const p = PAIRS[key];
+      document.getElementById('pair-img-a').src = p.a;
+      document.getElementById('pair-img-b').src = p.b;
+      document.getElementById('pair-label').textContent = p.label;
+      document.getElementById('pair-files').textContent = `${p.a.split('/').pop()} ↔ ${p.b.split('/').pop()}`;
+      document.querySelectorAll('[data-pair]').forEach(b => b.classList.toggle('active', b.dataset.pair === key));
+    }
+    document.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => setPair(b.dataset.pair)));
+    wipeSlider.addEventListener('input', e => {
+      const v = `${e.target.value}%`;
+      pairWrap.style.setProperty('--wipe', v);
+      document.getElementById('wipe-pct').textContent = v;
+    });
+
+    // === 10 EQUIPMENT BADGES GALLERY ===
+    const BADGES = [
+      { file: 'BadgeFernoGurney.png', name: 'Ferno POWER X1 Cot', desc: 'Brushed aluminum powered undercarriage + Royal Purple mattress', tags: ['All Fleet'] },
+      { file: 'BadgeZollMonitor.png', name: 'Zoll X Series Monitor', desc: '12-lead ECG, SpO2, EtCO2 & defibrillator with purple bumpers', tags: ['ALS', 'CCT', 'NICU'] },
+      { file: 'BadgeO2Tank.png', name: 'Main Medical O2 Cylinder', desc: 'M-cylinder & brass pressure manifold regulator', tags: ['All Fleet'] },
+      { file: 'BadgeLightbar.png', name: 'SAE Class 1 LED Lightbar', desc: '90 FPM Crimson / Amber emergency roof warning lightbar', tags: ['Code-3', 'Playa'] },
+      { file: 'BadgeDieselEngine.png', name: 'Commercial V8 Diesel', desc: 'Ford E-450 heavy-duty turbo-diesel & dual 240A alternators', tags: ['Fleet PM'] },
+      { file: 'BadgeBrakeCaliper.png', name: 'Heavy-Duty Brakes', desc: 'Commercial vented rotor & Royal Purple caliper assembly', tags: ['Safety QA'] },
+      { file: 'BadgeIsolette.png', name: 'Transport Isolette', desc: 'Climate-controlled neonatal & pediatric ICU incubator deck', tags: ['NICU', 'UCSF'] },
+      { file: 'BadgeVentilator.png', name: 'Transport Ventilator', desc: 'Portable ICU ventilator with waveform telemetry & O2 circuit', tags: ['CCT', 'NICU', 'UCSF'] },
+      { file: 'BadgeMedBag.png', name: 'ALS / Event Jump Pack', desc: 'Royal Purple trauma & event medical pack with Star of Life', tags: ['Event', 'Playa', 'ALS'] },
+      { file: 'BadgeRadioDispatch.png', name: 'P25 Dispatch Radio', desc: 'Rugged EMS handheld radio & lapel mic for CAD & Playa ops', tags: ['Event', 'Playa', 'Ops'] }
+    ];
+
+    document.getElementById('badges-grid').innerHTML = BADGES.map(b => `
+      <div class="badge-card">
+        <div class="badge-scale-row">
+          <img src="cutouts/badges/${b.file}" width="84" height="84" alt="${b.name} 84px" />
+          <img src="cutouts/badges/${b.file}" width="52" height="52" alt="${b.name} 52px" />
+          <img src="cutouts/badges/${b.file}" width="34" height="34" alt="${b.name} 34px" />
+        </div>
+        <div>
+          <h3>${b.name}</h3>
+          <p>${b.desc}</p>
+        </div>
+        <div class="tag-row">
+          ${b.tags.map(t => `<span class="micro-tag">${t}</span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    // === LIVE DESIGN TOKEN MATRIX (CLICK-TO-COPY) ===
+    const TOKENS = [
+      { name: 'Royal Primary (Logo)', varName: '--royal-primary', hex: '#43205B' },
+      { name: 'Royal Brand (Accent)', varName: '--royal-brand', hex: '#572E72' },
+      { name: 'Royal Dark (Band)', varName: '--royal-dark', hex: '#2F193B' },
+      { name: 'Royal Light (Hover)', varName: '--royal-light', hex: '#8260A2' },
+      { name: 'Royal Bright (Dark UI)', varName: '--royal-accent-bright', hex: '#A782CA' },
+      { name: 'Outer Cel-Ink Contour', varName: '--cel-ink-outer', hex: '#181A1E' },
+      { name: 'Obsidian Cockpit', varName: '--neutral-obsidian-900', hex: '#0E0F11' },
+      { name: 'Night-Shift Low-Glare', varName: '--neutral-obsidian-950', hex: '#070709' },
+      { name: 'Ambulance Livery White', varName: '--livery-white', hex: '#F7F8FA' },
+      { name: 'Code-3 Crimson', varName: '--status-code3', hex: '#E55353' },
+      { name: 'Caution / Lens Amber', varName: '--livery-lens-amber', hex: '#F07328' },
+      { name: 'Ready Emerald', varName: '--status-ready', hex: '#56B580' },
+      { name: 'Medical O2 Cyan', varName: '--status-o2', hex: '#38BDF8' },
+      { name: 'Shore Power Indigo', varName: '--status-shore', hex: '#818CF8' },
+      { name: 'UCSF Partnership Blue', varName: '--livery-ucsf-blue', hex: '#1F4E8C' },
+      { name: 'Playa Yellow (Event)', varName: '--event-playa-yellow', hex: '#FFBF00' },
+      { name: 'Field Sign Red (Event)', varName: '--event-sign-red', hex: '#AF1D1E' }
+    ];
+
+    const toast = document.getElementById('copy-toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.getElementById('token-grid').innerHTML = TOKENS.map(t => `
+      <button class="token-card" data-copy="var(${t.varName}) /* ${t.hex} */">
+        <span class="token-swatch" style="background:var(${t.varName}, ${t.hex});"></span>
+        <span class="token-meta">
+          <strong>${t.name}</strong>
+          <code>${t.varName}</code>
+          <span>${t.hex}</span>
+        </span>
+      </button>
+    `).join('');
+
+    document.querySelectorAll('.token-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const text = card.dataset.copy;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        showToast(`Copied ${text}`);
+      });
+    });
+  </script>
+</body>
+</html>

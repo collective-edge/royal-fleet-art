@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="en" data-theme="obsidian" data-tod="dusk" data-status="available" data-layout="frame">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Royal Ambulance — Rivian-Class Mobile Companion App Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../spec/tokens.css" />
+  <style>
+    :root {
+      --phone-w: 390px;
+      --phone-h: 844px;
+      --status-accent: var(--status-ready, #56B580);
+      --sky-grad: linear-gradient(180deg, #271738 0%, #43205B 38%, #1A1424 72%, #0E0F11 100%);
+      --hill-far: rgba(167, 130, 202, 0.24);
+      --hill-near: rgba(18, 16, 24, 0.72);
+    }
+
+    /* Bay Area Time-of-Day Cel Atmospheres */
+    html[data-tod="dawn"] {
+      --sky-grad: linear-gradient(180deg, #2A2044 0%, #73447A 42%, #C97D63 72%, #1D1824 100%);
+      --hill-far: rgba(235, 168, 130, 0.24);
+      --hill-near: rgba(28, 20, 34, 0.78);
+    }
+    html[data-tod="day"] {
+      --sky-grad: linear-gradient(180deg, #2A5A8C 0%, #5893C8 46%, #B4D1E8 78%, #EAE7F2 100%);
+      --hill-far: rgba(67, 32, 91, 0.16);
+      --hill-near: rgba(35, 42, 56, 0.22);
+    }
+    html[data-tod="dusk"] {
+      --sky-grad: linear-gradient(180deg, #1E132C 0%, #4A2464 42%, #82538C 70%, #15171C 100%);
+      --hill-far: rgba(167, 130, 202, 0.24);
+      --hill-near: rgba(18, 20, 26, 0.80);
+    }
+    html[data-tod="night"] {
+      --sky-grad: linear-gradient(180deg, #090A0F 0%, #181326 48%, #241934 74%, #0E0F11 100%);
+      --hill-far: rgba(130, 96, 162, 0.16);
+      --hill-near: rgba(10, 11, 15, 0.88);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: var(--font-ui, 'Montserrat', -apple-system, sans-serif);
+      background:
+        radial-gradient(ellipse 70% 50% at 30% 0%, rgba(87, 46, 114, 0.22), transparent 60%),
+        var(--bg-canvas, #0E0F11);
+      color: var(--text-primary, #F7F8FA);
+      -webkit-font-smoothing: antialiased;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    /* Desktop Top Studio Bar */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: var(--bg-glass, rgba(18, 20, 26, 0.82));
+      border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+      backdrop-filter: blur(16px);
+    }
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .studio-brand svg { width: 24px; height: 24px; color: var(--accent-primary, #A782CA); }
+    .studio-brand strong { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+    .studio-brand span { font-size: 11px; color: var(--text-muted, #8E909E); margin-left: 6px; font-weight: 600; }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg-surface-2, #1C1F26);
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted, #8E909E);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .seg-btn.active {
+      background: var(--royal-brand, #572E72);
+      color: #FFFFFF;
+    }
+    .nav-pill {
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary, #C9CBD6);
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: var(--bg-surface-2, #1C1F26);
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+    }
+    .nav-pill:hover { border-color: var(--accent-primary, #A782CA); color: var(--text-primary); }
+
+    /* Main Simulator Workspace */
+    .workspace {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 36px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    /* Full-bleed mobile mode */
+    html[data-layout="fullbleed"] .workspace {
+      max-width: 480px;
+      padding: 0;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    html[data-layout="fullbleed"] .ecosystem-col { display: none; }
+    html[data-layout="fullbleed"] .phone-bezel {
+      width: 100%;
+      height: calc(100vh - 54px);
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      border: none;
+    }
+    html[data-layout="fullbleed"] .phone-screen { border-radius: 0; }
+
+    /* === IPHONE 15 PRO HARDWARE FRAME (390x844) === */
+    .phone-bezel {
+      width: calc(var(--phone-w) + 22px);
+      height: calc(var(--phone-h) + 22px);
+      padding: 11px;
+      border-radius: 54px;
+      background: linear-gradient(145deg, #2C2E35 0%, #141519 45%, #24262E 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.16),
+        0 32px 80px rgba(0, 0, 0, 0.62),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.9);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 44px;
+      overflow: hidden;
+      background: var(--bg-canvas, #0E0F11);
+      color: var(--text-primary, #F7F8FA);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* iOS Status Bar + Interactive Dynamic Island */
+    .ios-statusbar {
+      position: relative;
+      z-index: 30;
+      height: 52px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-canvas, #0E0F11);
+      color: var(--text-primary, #F7F8FA);
+      pointer-events: none;
+    }
+    html[data-theme="daylight"] .ios-statusbar {
+      background: var(--bg-canvas, #F6F4F9);
+      color: #181A1E;
+    }
+    .dynamic-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 32px;
+      min-width: 122px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      pointer-events: auto;
+      transition: all 260ms var(--ease-decelerate, ease);
+    }
+    .dynamic-island .di-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-accent);
+      box-shadow: 0 0 8px var(--status-accent);
+    }
+    html[data-status="code3"] .dynamic-island {
+      min-width: 186px;
+      border-color: rgba(229, 83, 83, 0.65);
+      box-shadow: 0 0 20px rgba(229, 83, 83, 0.45);
+    }
+
+    /* App Tab Pages Container */
+    .app-pages {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-page {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .app-page.active { display: flex; }
+    .app-page::-webkit-scrollbar { display: none; }
+
+    /* === TAB 1: MY RIG (RIVIAN VERTICAL HERO STAGE) === */
+    .hero-stage {
+      position: relative;
+      min-height: 368px;
+      padding: 8px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--sky-grad);
+      overflow: hidden;
+      transition: background 480ms ease;
+    }
+    .hero-hills {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      bottom: 0;
+      width: 108%;
+      height: 155px;
+      pointer-events: none;
+    }
+    .hero-top {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .unit-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(10, 11, 15, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .unit-picker svg { width: 16px; height: 16px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(10, 11, 15, 0.62);
+      border: 1px solid var(--status-accent);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .status-pill .s-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-accent);
+      box-shadow: 0 0 8px var(--status-accent);
+    }
+
+    .hero-vehicle-wrap {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0 8px;
+    }
+    .hero-shadow {
+      position: absolute;
+      bottom: 8px;
+      width: 82%;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 72%);
+      pointer-events: none;
+    }
+    .hero-rig {
+      position: relative;
+      width: 100%;
+      max-height: 205px;
+      object-fit: contain;
+      filter: var(--rig-filter, drop-shadow(0 16px 22px rgba(0, 0, 0, 0.5)));
+      transition: transform 340ms var(--ease-decelerate, ease), opacity 180ms ease;
+    }
+    .hero-rig.swapping { opacity: 0; transform: translateX(18px) scale(0.96); }
+
+    .hero-meta-row {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      color: #FFFFFF;
+    }
+    html[data-tod="day"] .hero-meta-row { color: #181A1E; }
+    .hero-meta-row h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero-meta-row p { font-size: 11px; opacity: 0.82; font-weight: 600; margin-top: 2px; }
+    .hero-o2-big {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+    .hero-o2-big strong { display: block; font-size: 17px; font-weight: 700; }
+    .hero-o2-big small { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.78; }
+
+    /* Tactile Quick-Action Pill Bar (48-56px Targets) */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      padding: 14px 16px 10px;
+      background: var(--bg-canvas, #0E0F11);
+    }
+    .qa-btn {
+      min-height: 58px;
+      border-radius: 15px;
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      background: var(--bg-surface-1, #15171C);
+      color: var(--text-secondary, #C9CBD6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 160ms ease;
+    }
+    .qa-btn svg { width: 19px; height: 19px; stroke-width: 2; }
+    .qa-btn span { font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; }
+    .qa-btn.on {
+      background: var(--royal-brand, #572E72);
+      border-color: var(--royal-accent-bright, #A782CA);
+      color: #FFFFFF;
+    }
+    .qa-btn.danger.on {
+      background: var(--ems-crimson-dark, #E55353);
+      border-color: #FFA0A0;
+      color: #FFFFFF;
+    }
+
+    /* Pull-Up Telemetry & Clinical Loadout Sheet */
+    .telemetry-sheet {
+      flex: 1;
+      background: var(--bg-surface-1, #15171C);
+      border-top: 1px solid var(--border-default, rgba(130, 96, 162, 0.26));
+      border-radius: 24px 24px 0 0;
+      padding: 10px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 280ms var(--ease-decelerate, ease);
+    }
+    .sheet-handle-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 4px 0 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text-muted, #8E909E);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-default, rgba(130, 96, 162, 0.4));
+    }
+
+    .equip-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .equip-card {
+      background: var(--bg-surface-2, #1C1F26);
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .equip-card img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .equip-card small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted, #8E909E);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .equip-card strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .equip-card .eq-sub {
+      font-size: 10px;
+      color: var(--status-ready, #56B580);
+      font-weight: 600;
+    }
+
+    .bay-climate-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface-2, #1C1F26);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .mini-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mini-step button {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface-1);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-step strong { font-family: var(--font-mono); font-size: 15px; }
+
+    /* === TAB 2: LIVE BAY AREA GPS DISPATCH MAP === */
+    .map-page-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+      position: relative;
+    }
+    .bay-map-canvas {
+      position: relative;
+      flex: 1;
+      min-height: 455px;
+      background: #10141C;
+      overflow: hidden;
+    }
+    html[data-theme="daylight"] .bay-map-canvas { background: #E4EAF2; }
+    .bay-map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-landmark {
+      position: absolute;
+      z-index: 4;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(220, 222, 232, 0.78);
+      background: rgba(14, 15, 17, 0.55);
+      padding: 2px 6px;
+      border-radius: 5px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    html[data-theme="daylight"] .map-landmark {
+      color: #23232A;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .map-unit-pin {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 6;
+    }
+    .map-unit-pin .halo {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 2px solid var(--pin-color, #56B580);
+      background: rgba(14, 15, 17, 0.45);
+      box-shadow: 0 0 18px var(--pin-color, #56B580);
+      transition: transform 180ms ease;
+    }
+    .map-unit-pin.selected .halo {
+      transform: scale(1.18);
+      border-width: 2.5px;
+    }
+    .map-unit-pin img {
+      position: relative;
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      transition: transform 120ms linear;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+    }
+    .map-pin-tag {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(14, 15, 17, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .map-header-overlay {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .map-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(14, 15, 17, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    .map-callout {
+      background: var(--bg-surface-1);
+      border-top: 1px solid var(--border-default);
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .map-callout-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .map-callout-rig {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .map-callout-rig img {
+      width: 68px;
+      height: 44px;
+      object-fit: contain;
+      background: var(--bg-surface-2);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .heading-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .heading-ctrl input[type="range"] { flex: 1; accent-color: var(--accent-primary); }
+
+    /* === TAB 3: SHIFT PRE-TRIP & MAINTENANCE === */
+    .shift-page {
+      padding: 10px 16px 20px;
+      gap: 10px;
+    }
+    .shift-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+    .shift-item.done { border-color: rgba(86, 181, 128, 0.45); }
+    .shift-item img { width: 38px; height: 38px; object-fit: contain; }
+    .shift-check {
+      margin-left: auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-default);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: transparent;
+    }
+    .shift-item.done .shift-check {
+      background: var(--ems-emerald-light, #1E7A4D);
+      border-color: var(--ems-emerald-dark, #56B580);
+      color: #FFFFFF;
+    }
+
+    /* Native iOS Bottom Tab Bar */
+    .ios-tabbar {
+      height: 76px;
+      padding: 8px 16px 18px;
+      background: var(--bg-surface-1, #15171C);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      z-index: 25;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted, #8E909E);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
+    .tab-btn span { font-size: 10px; font-weight: 700; }
+    .tab-btn.active { color: var(--accent-primary, #A782CA); }
+
+    /* === RIGHT COLUMN: DESKTOP iOS WIDGETS & DYNAMIC ISLAND LIVE ACTIVITY === */
+    .ecosystem-col {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .eco-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    .eco-header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.55;
+      max-width: 580px;
+    }
+
+    .eco-panel {
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: 22px;
+      padding: 18px 20px;
+    }
+    .eco-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Live Activity (Dynamic Island Expanded + Lock Screen Banner) */
+    .live-activity-card {
+      background: #090A0E;
+      color: #F7F8FA;
+      border: 1px solid rgba(167, 130, 202, 0.34);
+      border-radius: 26px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+    }
+    .la-thumb {
+      width: 78px;
+      height: 52px;
+      object-fit: contain;
+      background: rgba(87, 46, 114, 0.28);
+      border: 1px solid rgba(167, 130, 202, 0.28);
+      border-radius: 14px;
+      padding: 4px;
+    }
+    .la-eta {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+    .la-eta strong { display: block; font-size: 20px; color: var(--status-accent); }
+    .la-eta small { font-size: 10px; color: #9A9CA8; text-transform: uppercase; }
+
+    /* iOS Home Screen Widgets Grid */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .ios-widget {
+      background: linear-gradient(155deg, #271535 0%, #15171C 62%, #0E0F11 100%);
+      color: #F7F8FA;
+      border-radius: 24px;
+      border: 1px solid rgba(167, 130, 202, 0.26);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 186px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+    }
+    .ios-widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .ios-widget-rig {
+      width: 100%;
+      max-height: 82px;
+      object-fit: contain;
+      margin: 6px 0;
+    }
+    .ios-widget-stats {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #C9CBD6;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .widget-badges {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .widget-badges img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 5px;
+    }
+
+    .sim-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .sim-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sim-pill.active {
+      background: var(--royal-brand, #572E72);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .widgets-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 440px) {
+      .workspace { padding: 0; }
+      .phone-bezel { width: 100%; height: calc(100vh - 54px); border-radius: 0; padding: 0; }
+      .phone-screen { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP STUDIO BAR -->
+  <header class="studio-bar">
+    <div class="studio-brand">
+      <svg viewBox="0 0 692.1 692.1" aria-hidden="true">
+        <path fill="currentColor" d="M47.8,346.1c0-171.1,144-308.5,317.3-297.7,148.6,9.2,269.5,130.1,278.7,278.7,10.8,173.4-126.7,317.3-297.7,317.3h0c-164.7-.2-298.1-133.6-298.3-298.3ZM0,346.1c0,191.1,154.9,346.1,346.1,346.1s346.1-154.9,346.1-346.1S537.2,0,346.1,0,0,154.9,0,346.1"/>
+        <path fill="currentColor" d="M396.4,392.6l55.3,36.4-29.9,45.5-47.7-31.4v57.1h-54.4v-57.1l-47.7,31.4-29.9-45.5,55.3-36.4-55.3-36.4,29.9-45.5,47.7,31.4v-57h54.4v57.1l47.7-31.4,29.9,45.5-55.3,36.3ZM582.1,224.9c-13.6,0-24.6,11-24.6,24.6,0,8.1,4,15.7,10.7,20.3-53.8,40.1-100.8,6.8-102.2-54.6,13.5-2.4,22.4-15.2,20.1-28.7-2.4-13.5-15.2-22.4-28.7-20.1-13.5,2.4-22.4,15.2-20.1,28.7,1.6,9.2,8.3,16.7,17.2,19.4h0c-19.8,59.7-93.5,41.5-101.8-40h0c13.2-3.2,21.3-16.5,18.1-29.7-2.7-11-12.4-18.7-23.7-18.8h0c-13.6,0-24.5,11.2-24.4,24.8,0,11.3,7.8,21.1,18.8,23.7h0c-8.3,81.4-82,100-101.8,40h0c12.9-4,20.2-17.7,16.2-30.6-4-12.9-17.7-20.2-30.6-16.2-12.9,4-20.2,17.7-16.2,30.6,2.7,8.7,10,15.3,19,16.9-1.4,61.5-48.1,94.7-102.2,54.6,11.3-7.6,14.3-23,6.7-34.3-7.6-11.3-23-14.3-34.3-6.7-11.3,7.6-14.3,23-6.7,34.3,4.3,6.3,11.2,10.4,18.9,10.9,43.2,52.1,30.8,190.3,20.4,223.5-4.3,3.7-5,10.1-1.7,14.7,17.8,21.1,118,31.2,218.1,31.1h0c100,0,200.3-10.2,218.1-31.1,3.3-4.6,2.6-11-1.7-14.7-10.4-33.1-23.1-171.4,20.4-223.5,13.5-.5,24.1-11.9,23.6-25.5-.5-13.5-11.9-24.1-25.5-23.6h0"/>
+      </svg>
+      <strong>Royal Crew Companion</strong>
+      <span>iOS 390×844 Simulator</span>
+    </div>
+
+    <div class="studio-controls">
+      <div class="seg-group" aria-label="Viewport Mode">
+        <button class="seg-btn active" data-layout-mode="frame">Phone Frame</button>
+        <button class="seg-btn" data-layout-mode="fullbleed">Full-Bleed Mobile</button>
+      </div>
+      <div class="seg-group" aria-label="Color Theme">
+        <button class="seg-btn active" data-set-theme="obsidian">Obsidian</button>
+        <button class="seg-btn" data-set-theme="daylight">Daylight</button>
+        <button class="seg-btn" data-set-theme="night-shift">Night-Shift</button>
+      </div>
+      <a class="nav-pill" href="incab-hmi.html">15.6" In-Cab HMI</a>
+      <a class="nav-pill" href="../showcase.html">← Spec Hub</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT: INTERACTIVE iPHONE 390x844 HARDWARE SIMULATOR -->
+    <div class="phone-bezel">
+      <div class="phone-screen">
+        <!-- iOS Status Bar + Live Dynamic Island -->
+        <div class="ios-statusbar">
+          <span>9:41</span>
+          <div class="dynamic-island" id="phone-di">
+            <span class="di-dot"></span>
+            <span id="phone-di-text">ALS-42 · READY</span>
+          </div>
+          <span>5G · 94%</span>
+        </div>
+
+        <div class="app-pages">
+          <!-- TAB 1: MY RIG -->
+          <section class="app-page active" id="tab-rig" aria-label="My Rig Overview">
+            <div class="hero-stage">
+              <svg class="hero-hills" viewBox="0 0 420 160" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,78 Q90,26 190,64 T420,44 L420,160 L0,160 Z" fill="var(--hill-far)" />
+                <path d="M0,108 Q130,84 260,104 T420,92 L420,160 L0,160 Z" fill="var(--hill-near)" />
+              </svg>
+
+              <div class="hero-top">
+                <button class="unit-picker" id="btn-cycle-rig" title="Tap to switch service-line unit">
+                  <svg viewBox="0 0 692.1 692.1"><path fill="currentColor" d="M47.8,346.1c0-171.1,144-308.5,317.3-297.7,148.6,9.2,269.5,130.1,278.7,278.7,10.8,173.4-126.7,317.3-297.7,317.3h0c-164.7-.2-298.1-133.6-298.3-298.3ZM0,346.1c0,191.1,154.9,346.1,346.1,346.1s346.1-154.9,346.1-346.1S537.2,0,346.1,0,0,154.9,0,346.1"/><path fill="currentColor" d="M396.4,392.6l55.3,36.4-29.9,45.5-47.7-31.4v57.1h-54.4v-57.1l-47.7,31.4-29.9-45.5,55.3-36.4-55.3-36.4,29.9-45.5,47.7,31.4v-57h54.4v57.1l47.7-31.4,29.9,45.5-55.3,36.3ZM582.1,224.9c-13.6,0-24.6,11-24.6,24.6,0,8.1,4,15.7,10.7,20.3-53.8,40.1-100.8,6.8-102.2-54.6,13.5-2.4,22.4-15.2,20.1-28.7-2.4-13.5-15.2-22.4-28.7-20.1-13.5,2.4-22.4,15.2-20.1,28.7,1.6,9.2,8.3,16.7,17.2,19.4h0c-19.8,59.7-93.5,41.5-101.8-40h0c13.2-3.2,21.3-16.5,18.1-29.7-2.7-11-12.4-18.7-23.7-18.8h0c-13.6,0-24.5,11.2-24.4,24.8,0,11.3,7.8,21.1,18.8,23.7h0c-8.3,81.4-82,100-101.8,40h0c12.9-4,20.2-17.7,16.2-30.6-4-12.9-17.7-20.2-30.6-16.2-12.9,4-20.2,17.7-16.2,30.6,2.7,8.7,10,15.3,19,16.9-1.4,61.5-48.1,94.7-102.2,54.6,11.3-7.6,14.3-23,6.7-34.3-7.6-11.3-23-14.3-34.3-6.7-11.3,7.6-14.3,23-6.7,34.3,4.3,6.3,11.2,10.4,18.9,10.9,43.2,52.1,30.8,190.3,20.4,223.5-4.3,3.7-5,10.1-1.7,14.7,17.8,21.1,118,31.2,218.1,31.1h0c100,0,200.3-10.2,218.1-31.1,3.3-4.6,2.6-11-1.7-14.7-10.4-33.1-23.1-171.4,20.4-223.5,13.5-.5,24.1-11.9,23.6-25.5-.5-13.5-11.9-24.1-25.5-23.6h0"/></svg>
+                  <span id="mob-unit-id">ALS-42</span>
+                  <span style="opacity:0.65;">▾</span>
+                </button>
+                <button class="status-pill" id="btn-cycle-status" title="Tap to cycle live unit status">
+                  <span class="s-dot"></span>
+                  <span id="mob-status-label">Available</span>
+                </button>
+              </div>
+
+              <div class="hero-vehicle-wrap">
+                <div class="hero-shadow"></div>
+                <img class="hero-rig" id="mob-hero-img" src="../cutouts/hero/RoyalBoxFront34.png" alt="Active Royal Ambulance Rig" />
+              </div>
+
+              <div class="hero-meta-row">
+                <div>
+                  <h2 id="mob-rig-title">Type III Old Box (Legacy)</h2>
+                  <p id="mob-rig-sub">Oakland Sector · Bay Area Dusk</p>
+                </div>
+                <div class="hero-o2-big">
+                  <strong id="mob-o2">2,050 PSI</strong>
+                  <small>Main O2</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tactile Quick-Action Pill Bar -->
+            <div class="quick-actions" role="group" aria-label="Quick Vehicle Actions">
+              <button class="qa-btn" id="qa-doors">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="4" y="4" width="7" height="16" rx="1"/><rect x="13" y="4" width="7" height="16" rx="1"/></svg>
+                <span>Doors</span>
+              </button>
+              <button class="qa-btn on" id="qa-hvac">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+                <span id="qa-hvac-txt">70°F</span>
+              </button>
+              <button class="qa-btn on" id="qa-shore">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span>Shore</span>
+              </button>
+              <button class="qa-btn danger" id="qa-lights">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 18h10l-1-7a4 4 0 0 0-8 0l-1 7Z"/><path d="M12 2v3"/></svg>
+                <span>Lights</span>
+              </button>
+              <button class="qa-btn" id="qa-pretrip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Pre-Trip</span>
+              </button>
+            </div>
+
+            <!-- Pull-Up Telemetry & Clinical Loadout Sheet -->
+            <div class="telemetry-sheet" id="telemetry-sheet">
+              <button class="sheet-handle-btn" id="sheet-toggle">
+                <span class="sheet-handle"></span>
+                <span>Clinical Loadout &amp; Telemetry</span>
+              </button>
+
+              <div class="equip-grid">
+                <div class="equip-card">
+                  <img src="../cutouts/badges/BadgeO2Tank.png" alt="O2 Cylinder" />
+                  <div>
+                    <small>Main O2</small>
+                    <strong id="sh-o2">2,050 PSI</strong>
+                    <div class="eq-sub">M-Cyl Full</div>
+                  </div>
+                </div>
+                <div class="equip-card">
+                  <img src="../cutouts/badges/BadgeZollMonitor.png" alt="Zoll X Series" />
+                  <div>
+                    <small>Zoll X</small>
+                    <strong id="sh-zoll">98%</strong>
+                    <div class="eq-sub">Self-Test OK</div>
+                  </div>
+                </div>
+                <div class="equip-card">
+                  <img src="../cutouts/badges/BadgeFernoGurney.png" alt="Ferno Cot" />
+                  <div>
+                    <small>Ferno Cot</small>
+                    <strong id="sh-ferno">LOCKED</strong>
+                    <div class="eq-sub">96% Track</div>
+                  </div>
+                </div>
+                <div class="equip-card">
+                  <img src="../cutouts/badges/BadgeBrakeCaliper.png" alt="Brakes" />
+                  <div>
+                    <small>Diesel / Brk</small>
+                    <strong>86% · 84%</strong>
+                    <div class="eq-sub">340 mi range</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bay-climate-strip">
+                <div>
+                  <div style="font-size:11px;font-weight:700;">Patient Bay Climate</div>
+                  <div style="font-size:10px;color:var(--text-muted);">HEPA 18 ACH · Pre-Conditioning</div>
+                </div>
+                <div class="mini-step">
+                  <button id="mob-temp-down" aria-label="Lower bay temperature">−</button>
+                  <strong id="mob-temp-val">70°F</strong>
+                  <button id="mob-temp-up" aria-label="Raise bay temperature">+</button>
+                </div>
+              </div>
+
+              <div id="sheet-extra" style="display:none;flex-direction:column;gap:8px;">
+                <div class="equip-grid">
+                  <div class="equip-card">
+                    <img src="../cutouts/badges/BadgeDieselEngine.png" alt="V8 Powertrain" />
+                    <div>
+                      <small>Inverter</small>
+                      <strong>120.2V AC</strong>
+                      <div class="eq-sub">Pure Sine OK</div>
+                    </div>
+                  </div>
+                  <div class="equip-card">
+                    <img src="../cutouts/badges/BadgeLightbar.png" alt="SAE Lightbar" />
+                    <div>
+                      <small>Class 1 LED</small>
+                      <strong>90 FPM</strong>
+                      <div class="eq-sub">Night-Dim Ready</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: LIVE BAY AREA GPS DISPATCH MAP -->
+          <section class="app-page" id="tab-map" aria-label="Bay Area Live Dispatch Map">
+            <div class="map-page-wrap">
+              <div class="bay-map-canvas" id="bay-map-canvas">
+                <!-- Stylized Bay Area Vector Map (SF, Oakland, San Leandro, Bay Bridge, I-880, US-101) -->
+                <svg class="bay-map-svg" viewBox="0 0 390 480" preserveAspectRatio="none" aria-hidden="true">
+                  <!-- SF Bay Water -->
+                  <path d="M142,0 L235,0 L256,120 L272,265 L324,480 L195,480 L158,310 L132,165 Z" fill="rgba(42, 90, 140, 0.28)" />
+                  <!-- Topographic Grid -->
+                  <g stroke="rgba(130, 96, 162, 0.14)" stroke-width="1">
+                    <line x1="0" y1="96" x2="390" y2="96" /><line x1="0" y1="192" x2="390" y2="192" />
+                    <line x1="0" y1="288" x2="390" y2="288" /><line x1="0" y1="384" x2="390" y2="384" />
+                    <line x1="98" y1="0" x2="98" y2="480" /><line x1="195" y1="0" x2="195" y2="480" /><line x1="292" y1="0" x2="292" y2="480" />
+                  </g>
+                  <!-- Corridors: US-101, I-880, Bay Bridge, San Mateo Bridge -->
+                  <g fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M98,70 Q112,170 130,275 T182,475" />
+                    <path d="M256,30 Q276,165 304,290 T345,475" />
+                    <path d="M126,154 Q192,148 264,158" stroke="#A782CA" stroke-width="3" />
+                    <path d="M150,322 L310,312" stroke-dasharray="5 5" />
+                  </g>
+                </svg>
+
+                <!-- Inset Non-Overlapping Bay Area Landmark Labels -->
+                <span class="map-landmark" style="left:14px;top:17%;">UCSF BENIOFF SF</span>
+                <span class="map-landmark" style="right:14px;top:17%;">HIGHLAND TRAUMA</span>
+                <span class="map-landmark" style="right:14px;top:69%;">SAN LEANDRO HQ</span>
+                <span class="map-landmark" style="left:14px;top:77%;">SAN MATEO</span>
+                <span class="map-landmark" style="left:50%;bottom:10px;transform:translateX(-50%);">STANFORD / PALO ALTO</span>
+
+                <div class="map-header-overlay">
+                  <div class="map-chip">Bay Area &amp; BRC AVL · 6 Active Units</div>
+                  <button class="map-chip" id="btn-patrol" style="cursor:pointer;">Auto-Heading: ON</button>
+                </div>
+
+                <!-- Live Rotating Top-Down Royal Crown Ambulance Pins -->
+                <button class="map-unit-pin selected" data-map-unit="als42" style="left:66%;top:35%;--pin-color:#E55353;">
+                  <span class="halo"></span>
+                  <img src="../cutouts/map-pins/RoyalBoxTopDown_pin.png" alt="ALS-42 Box Pin" />
+                  <span class="map-pin-tag">ALS-42</span>
+                </button>
+                <button class="map-unit-pin" data-map-unit="cct07" style="left:33%;top:34%;--pin-color:#A782CA;">
+                  <span class="halo"></span>
+                  <img src="../cutouts/map-pins/RoyalCCTBoxTopDown_pin.png" alt="CCT-07 Box Pin" />
+                  <span class="map-pin-tag">CCT-07</span>
+                </button>
+                <button class="map-unit-pin" data-map-unit="bls14" style="left:24%;top:62%;--pin-color:#56B580;">
+                  <span class="halo"></span>
+                  <img src="../cutouts/map-pins/RoyalVanTopDown_pin.png" alt="BLS-14 Van Pin" />
+                  <span class="map-pin-tag">BLS-14</span>
+                </button>
+                <button class="map-unit-pin" data-map-unit="ucsf1" style="left:74%;top:55%;--pin-color:#4F93E8;">
+                  <span class="halo"></span>
+                  <img src="../cutouts/map-pins/RoyalUCSFTopDown_pin.png" alt="UCSF-P1 Pin" />
+                  <span class="map-pin-tag">UCSF-P1</span>
+                </button>
+                <button class="map-unit-pin" data-map-unit="brc3" style="left:46%;top:53%;--pin-color:#E8CE44;">
+                  <span class="halo"></span>
+                  <img src="../cutouts/map-pins/RoyalBRCTopDown_pin.png" alt="BRC Unit B-3 Pin" />
+                  <span class="map-pin-tag">BRC B-3</span>
+                </button>
+                <button class="map-unit-pin" data-map-unit="bls22" style="left:54%;top:80%;--pin-color:#FFBF00;">
+                  <span class="halo"></span>
+                  <img src="../cutouts/map-pins/RoyalEventUTVTopDown_pin.png" alt="Playa Event UTV Pin" />
+                  <span class="map-pin-tag">PLAYA-1</span>
+                </button>
+              </div>
+
+              <!-- Selected Pin Unit Callout -->
+              <div class="map-callout">
+                <div class="map-callout-top">
+                  <div class="map-callout-rig">
+                    <img id="mc-thumb" src="../cutouts/map-pins/RoyalBoxFront34_thumb.png" alt="Selected Unit Thumbnail" />
+                    <div>
+                      <strong id="mc-title" style="font-size:14px;">UNIT ALS-42 · Type III Old Box (Legacy)</strong>
+                      <div id="mc-sub" style="font-size:11px;color:var(--text-muted);">Code 3 · En Route Highland Trauma (4 min)</div>
+                    </div>
+                  </div>
+                  <span id="mc-badge" style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(229,83,83,0.2);color:#E55353;">CODE 3</span>
+                </div>
+                <div class="heading-ctrl">
+                  <span>Heading <strong id="mc-deg" style="color:var(--text-primary);font-family:var(--font-mono);">38° NE</strong></span>
+                  <input type="range" id="map-heading-slider" min="0" max="359" value="38" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: SHIFT PRE-TRIP -->
+          <section class="app-page shift-page" id="tab-shift" aria-label="Shift Pre-Trip Inspection">
+            <div style="padding:4px 2px 6px;">
+              <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-primary);">Shift Readiness · 6 Equipment Checks</div>
+              <h2 style="font-size:19px;font-weight:800;margin-top:2px;">Pre-Trip Inspection</h2>
+            </div>
+            <div id="mob-shift-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+          </section>
+        </div>
+
+        <!-- iOS Bottom Tab Bar -->
+        <nav class="ios-tabbar" aria-label="Mobile App Navigation">
+          <button class="tab-btn active" data-mob-tab="rig">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+            <span>My Rig</span>
+          </button>
+          <button class="tab-btn" data-mob-tab="map">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span>Dispatch Map</span>
+          </button>
+          <button class="tab-btn" data-mob-tab="shift">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Pre-Trip</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE iOS ECOSYSTEM PREVIEW (DYNAMIC ISLAND + HOME SCREEN WIDGETS + CONTROLS) -->
+    <aside class="ecosystem-col" aria-label="iOS Widgets and Live Activity Preview">
+      <div class="eco-header">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent-primary);">Royal Ambulance · iOS &amp; Android Companion Spec</div>
+        <h1>Rivian-Class Crew Mobile &amp; Live Activity System</h1>
+        <p>Every action inside the 390×844 phone simulator syncs live with the iOS Lock Screen Live Activity and Home Screen Widgets below — backed by the exact same cel-shaded cutouts and <code>spec/tokens.css</code>.</p>
+      </div>
+
+      <!-- Simulator Quick Controls -->
+      <div class="eco-panel">
+        <div class="eco-label"><span>Live Simulator State Controls</span><span>Synced to Phone + Widgets</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Fleet Service Line</div>
+            <div class="sim-pills" id="sim-rigs">
+              <button class="sim-pill" data-sim-rig="bls">BLS Van</button>
+              <button class="sim-pill active" data-sim-rig="als">ALS Old Box (Legacy)</button>
+              <button class="sim-pill" data-sim-rig="cct">CCT Purple</button>
+              <button class="sim-pill" data-sim-rig="nicu">NICU Stork</button>
+              <button class="sim-pill" data-sim-rig="ucsf">UCSF CCT</button>
+              <button class="sim-pill" data-sim-rig="brc">BRC B-3</button>
+              <button class="sim-pill" data-sim-rig="event">Playa UTV</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Unit Dispatch Status</div>
+            <div class="sim-pills" id="sim-statuses">
+              <button class="sim-pill active" data-sim-status="available">Available</button>
+              <button class="sim-pill" data-sim-status="enroute">En Route</button>
+              <button class="sim-pill" data-sim-status="onscene">On Scene</button>
+              <button class="sim-pill" data-sim-status="shore">Shore Power</button>
+              <button class="sim-pill" data-sim-status="code3">Code 3</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Bay Area Cel Atmosphere (Time of Day)</div>
+            <div class="sim-pills" id="sim-tods">
+              <button class="sim-pill" data-sim-tod="dawn">Dawn</button>
+              <button class="sim-pill" data-sim-tod="day">Bay Daylight</button>
+              <button class="sim-pill active" data-sim-tod="dusk">Purple Dusk</button>
+              <button class="sim-pill" data-sim-tod="night">03:00 Night</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- iOS Dynamic Island / Lock Screen Live Activity -->
+      <div class="eco-panel">
+        <div class="eco-label"><span>iOS Dynamic Island &amp; Lock Screen Live Activity</span><span>ActivityKit · 1 Hz</span></div>
+        <div class="live-activity-card">
+          <img class="la-thumb" id="la-thumb" src="../cutouts/map-pins/RoyalBoxFront34_thumb.png" alt="Live Activity Rig" />
+          <div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#A782CA;" id="la-tag">UNIT ALS-42 · AVAILABLE</div>
+            <div style="font-size:14px;font-weight:800;margin-top:2px;" id="la-title">San Leandro HQ · Ready for Dispatch</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:#9A9CA8;margin-top:3px;" id="la-meta">O2 2,050 PSI · Bay 70°F · Zoll 98%</div>
+          </div>
+          <div class="la-eta">
+            <strong id="la-eta-val">RDY</strong>
+            <small id="la-eta-sub">SHORE 120V</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- iOS Home Screen Widgets (Medium + Readiness) -->
+      <div class="eco-panel">
+        <div class="eco-label"><span>iOS Home Screen Widgets (WidgetKit)</span><span>Medium 4×2 · Readiness</span></div>
+        <div class="widgets-grid">
+          <div class="ios-widget">
+            <div class="ios-widget-top">
+              <span id="w1-unit">ALS-42</span>
+              <span id="w1-status" style="color:var(--status-accent);">● AVAILABLE</span>
+            </div>
+            <img class="ios-widget-rig" id="w1-img" src="../cutouts/hero/RoyalBoxFront34.png" alt="Widget Rig" />
+            <div class="ios-widget-stats">
+              <span id="w1-o2">O2 2,050</span>
+              <span id="w1-temp">BAY 70°F</span>
+              <span id="w1-power">SHORE</span>
+            </div>
+          </div>
+
+          <div class="ios-widget">
+            <div class="ios-widget-top">
+              <span>SHIFT LOADOUT</span>
+              <span id="w2-count" style="font-family:var(--font-mono);color:#56B580;">5 / 6 OK</span>
+            </div>
+            <div class="widget-badges">
+              <img src="../cutouts/badges/BadgeFernoGurney.png" alt="Ferno Cot" />
+              <img src="../cutouts/badges/BadgeZollMonitor.png" alt="Zoll Monitor" />
+              <img src="../cutouts/badges/BadgeO2Tank.png" alt="Main O2" />
+              <img src="../cutouts/badges/BadgeLightbar.png" alt="Lightbar" />
+            </div>
+            <div class="ios-widget-stats">
+              <span>FERNO LOCK</span>
+              <span>ZOLL 98%</span>
+              <span>HEPA ON</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const RIGS = {
+      bls: { id: 'BLS-14', title: 'Type II Purple Van', front: '../cutouts/hero/RoyalVanFront34.png', rearOpen: '../cutouts/hero/RoyalVanRear34DoorsOpen.png', thumb: '../cutouts/map-pins/RoyalVanFront34_thumb.png', o2: '1,980 PSI', zoll: 'AED 100%', ferno: 'LOCKED' },
+      als: { id: 'ALS-42', title: 'Type III Old Box (Legacy)', front: '../cutouts/hero/RoyalBoxFront34.png', rearOpen: '../cutouts/hero/RoyalBoxRear34DoorsOpen.png', thumb: '../cutouts/map-pins/RoyalBoxFront34_thumb.png', o2: '2,050 PSI', zoll: '98%', ferno: 'LOCKED' },
+      cct: { id: 'CCT-07', title: 'Type III All-Purple CCT', front: '../cutouts/hero/RoyalCCTBoxFront34.png', rearOpen: '../cutouts/hero/RoyalCCTBoxRear34DoorsOpen.png', thumb: '../cutouts/map-pins/RoyalCCTBoxFront34_thumb.png', o2: '2,100 PSI', zoll: '100%', ferno: 'LOCKED' },
+      nicu: { id: 'NICU-02', title: 'NICU Stork Box', front: '../cutouts/hero/RoyalNICUFront34.png', rearOpen: '../cutouts/hero/RoyalNICURear34DoorsOpen.png', thumb: '../cutouts/map-pins/RoyalNICUFront34_thumb.png', o2: '2,080 PSI', zoll: '99% NEO', ferno: 'ISOLETTE' },
+      ucsf: { id: 'UCSF-P1', title: "UCSF Benioff CCT Box", front: '../cutouts/hero/RoyalUCSFFront34.png', rearOpen: '../cutouts/hero/RoyalUCSFRear34DoorsOpen.png', thumb: '../cutouts/map-pins/RoyalUCSFFront34_thumb.png', o2: '2,040 PSI', zoll: '97% PED', ferno: 'LOCKED' },
+      brc: { id: 'BRC B-3', title: 'Black Rock City EMS (B-3)', front: '../cutouts/hero/RoyalBRCFront34.png', rearOpen: '../cutouts/hero/RoyalBRCRear34DoorsOpen.png', thumb: '../cutouts/map-pins/RoyalBRCFront34_thumb.png', o2: '2,020 PSI', zoll: '98% FIELD', ferno: 'LOCKED' },
+      event: { id: 'PLAYA-1', title: 'Event Medical UTV', front: '../cutouts/hero/RoyalEventUTVFront34.png', rearOpen: '../cutouts/hero/RoyalEventMedTentFront34.png', thumb: '../cutouts/map-pins/RoyalEventUTVFront34_thumb.png', o2: 'D-CYL FULL', zoll: '95% FIELD', ferno: 'LITTER OK' }
+    };
+
+    const STATUSES = {
+      available: { label: 'Available', color: '#56B580', di: 'READY', laTitle: 'San Leandro HQ · Ready for Dispatch', eta: 'RDY', etaSub: 'STANDBY' },
+      enroute:   { label: 'En Route',  color: '#A782CA', di: 'EN ROUTE', laTitle: 'I-880 N → Summit Medical Center', eta: '7m', etaSub: '4.2 MI' },
+      onscene:   { label: 'On Scene',  color: '#F07328', di: 'ON SCENE', laTitle: 'On Scene · Patient Loading', eta: '08:14', etaSub: 'SCENE TIME' },
+      shore:     { label: 'Shore Power', color: '#818CF8', di: 'SHORE 120V', laTitle: 'Station 2 · Kussmaul 120V Connected', eta: '100%', etaSub: 'AUX CHARGE' },
+      code3:     { label: 'Code 3',    color: '#E55353', di: 'CODE 3 · 4m', laTitle: 'CODE 3 · Highland Trauma Center', eta: '4m', etaSub: 'LIGHTS+SIREN' }
+    };
+
+    const MAP_UNITS = {
+      als42: { title: 'UNIT ALS-42 · Type III Old Box (Legacy)', sub: 'Code 3 · En Route Highland Trauma (4 min)', badge: 'CODE 3', color: '#E55353', thumb: '../cutouts/map-pins/RoyalBoxFront34_thumb.png', heading: 38 },
+      cct07: { title: 'UNIT CCT-07 · All-Purple CCT', sub: 'En Route · Bay Bridge → UCSF Parnassus', badge: 'EN ROUTE', color: '#A782CA', thumb: '../cutouts/map-pins/RoyalCCTBoxFront34_thumb.png', heading: 278 },
+      bls14: { title: 'UNIT BLS-14 · Type II Transit', sub: 'Available · San Mateo Posting #4', badge: 'AVAILABLE', color: '#56B580', thumb: '../cutouts/map-pins/RoyalVanFront34_thumb.png', heading: 15 },
+      ucsf1: { title: 'UNIT UCSF-P1 · Benioff CCT', sub: 'Shore Power · San Leandro Fleet Base', badge: 'UCSF CCT', color: '#4F93E8', thumb: '../cutouts/map-pins/RoyalUCSFFront34_thumb.png', heading: 312 },
+      brc3: { title: 'UNIT B-3 · Black Rock City EMS', sub: 'Official Burning Man E-350 · Sector 3:00 & Esplanade', badge: 'BRC EMS', color: '#E8CE44', thumb: '../cutouts/map-pins/RoyalBRCFront34_thumb.png', heading: 64 },
+      bls22: { title: 'PLAYA-1 · Event Medical UTV', sub: 'Special Ops · Festival / BRC Sector Patrol', badge: 'PLAYA OPS', color: '#FFBF00', thumb: '../cutouts/map-pins/RoyalEventUTVFront34_thumb.png', heading: 142 }
+    };
+
+    const SHIFT_CHECKS = [
+      { id: 'ferno', img: '../cutouts/badges/BadgeFernoGurney.png', name: 'Ferno POWER X1 Cot', sub: '96% battery · Track latched', done: true },
+      { id: 'zoll', img: '../cutouts/badges/BadgeZollMonitor.png', name: 'Zoll X Series Monitor', sub: '30J self-test passed', done: true },
+      { id: 'o2', img: '../cutouts/badges/BadgeO2Tank.png', name: 'Main M-Cylinder O2', sub: '2,050 PSI · Leak check clear', done: true },
+      { id: 'lightbar', img: '../cutouts/badges/BadgeLightbar.png', name: 'SAE Class 1 Lightbar', sub: 'Crimson/Amber + siren OK', done: true },
+      { id: 'diesel', img: '../cutouts/badges/BadgeDieselEngine.png', name: 'V8 Turbo-Diesel & DEF', sub: '86% fuel · Zero fault codes', done: true },
+      { id: 'brakes', img: '../cutouts/badges/BadgeBrakeCaliper.png', name: 'Heavy-Duty Brakes', sub: '84% pads · 80 PSI dually', done: false }
+    ];
+
+    const appState = {
+      rig: 'als',
+      status: 'available',
+      tod: 'dusk',
+      doorsOpen: false,
+      bayTemp: 70,
+      shore: true,
+      lights: false,
+      selectedMapUnit: 'als42',
+      patrol: true
+    };
+
+    function syncAll() {
+      const r = RIGS[appState.rig];
+      const s = STATUSES[appState.status];
+      document.documentElement.setAttribute('data-status', appState.status);
+      document.documentElement.setAttribute('data-tod', appState.tod);
+      document.documentElement.style.setProperty('--status-accent', s.color);
+
+      // Phone hero & Dynamic Island
+      document.getElementById('mob-unit-id').textContent = r.id;
+      document.getElementById('mob-status-label').textContent = s.label;
+      document.getElementById('mob-rig-title').textContent = r.title;
+      const todLabels = { dawn: 'Bay Area Dawn', day: 'Bay Area Daylight', dusk: 'Bay Area Dusk', night: '03:00 Night-Shift' };
+      document.getElementById('mob-rig-sub').textContent = `Oakland Sector · ${todLabels[appState.tod]}`;
+      document.getElementById('mob-o2').textContent = r.o2;
+      document.getElementById('sh-o2').textContent = r.o2;
+      document.getElementById('sh-zoll').textContent = r.zoll;
+      document.getElementById('sh-ferno').textContent = r.ferno;
+      document.getElementById('phone-di-text').textContent = `${r.id} · ${s.di}`;
+
+      const heroImg = document.getElementById('mob-hero-img');
+      const targetSrc = appState.doorsOpen ? r.rearOpen : r.front;
+      if (!heroImg.src.endsWith(targetSrc.replace('..', ''))) {
+        heroImg.classList.add('swapping');
+        setTimeout(() => { heroImg.src = targetSrc; heroImg.classList.remove('swapping'); }, 140);
+      }
+
+      // Quick actions
+      document.getElementById('qa-doors').classList.toggle('on', appState.doorsOpen);
+      document.getElementById('qa-shore').classList.toggle('on', appState.shore);
+      document.getElementById('qa-lights').classList.toggle('on', appState.lights || appState.status === 'code3');
+      document.getElementById('qa-hvac-txt').textContent = `${appState.bayTemp}°F`;
+      document.getElementById('mob-temp-val').textContent = `${appState.bayTemp}°F`;
+
+      // Desktop Live Activity & Widgets
+      document.getElementById('la-thumb').src = r.thumb;
+      document.getElementById('la-tag').textContent = `UNIT ${r.id} · ${s.label.toUpperCase()}`;
+      document.getElementById('la-title').textContent = s.laTitle;
+      document.getElementById('la-meta').textContent = `O2 ${r.o2} · Bay ${appState.bayTemp}°F · Zoll ${r.zoll}`;
+      document.getElementById('la-eta-val').textContent = s.eta;
+      document.getElementById('la-eta-sub').textContent = appState.shore && appState.status === 'available' ? 'SHORE 120V' : s.etaSub;
+
+      document.getElementById('w1-unit').textContent = r.id;
+      document.getElementById('w1-status').textContent = `● ${s.label.toUpperCase()}`;
+      document.getElementById('w1-img').src = r.front;
+      document.getElementById('w1-o2').textContent = `O2 ${r.o2.replace(' PSI','')}`;
+      document.getElementById('w1-temp').textContent = `BAY ${appState.bayTemp}°F`;
+      document.getElementById('w1-power').textContent = appState.shore ? 'SHORE' : 'AUX 98%';
+
+      // Sync simulator pills
+      document.querySelectorAll('[data-sim-rig]').forEach(b => b.classList.toggle('active', b.dataset.simRig === appState.rig));
+      document.querySelectorAll('[data-sim-status]').forEach(b => b.classList.toggle('active', b.dataset.simStatus === appState.status));
+      document.querySelectorAll('[data-sim-tod]').forEach(b => b.classList.toggle('active', b.dataset.simTod === appState.tod));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.app-page').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+      document.querySelectorAll('[data-mob-tab]').forEach(b => b.classList.toggle('active', b.dataset.mobTab === tab));
+    }
+
+    function renderShiftChecks() {
+      const container = document.getElementById('mob-shift-list');
+      container.innerHTML = SHIFT_CHECKS.map(item => `
+        <div class="shift-item ${item.done ? 'done' : ''}" data-sc="${item.id}">
+          <img src="${item.img}" alt="${item.name}" />
+          <div>
+            <div style="font-size:12.5px;font-weight:700;">${item.name}</div>
+            <div style="font-size:10.5px;color:var(--text-muted);">${item.sub}</div>
+          </div>
+          <div class="shift-check">${item.done ? '✓' : ''}</div>
+        </div>
+      `).join('');
+
+      const done = SHIFT_CHECKS.filter(x => x.done).length;
+      document.getElementById('w2-count').textContent = `${done} / ${SHIFT_CHECKS.length} OK`;
+
+      container.querySelectorAll('.shift-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const item = SHIFT_CHECKS.find(x => x.id === el.dataset.sc);
+          if (item) { item.done = !item.done; renderShiftChecks(); }
+        });
+      });
+    }
+
+    // Map pin selection & rotation
+    function updateMapPins() {
+      const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+      Object.entries(MAP_UNITS).forEach(([k, u]) => {
+        const pin = document.querySelector(`[data-map-unit="${k}"]`);
+        if (pin) {
+          pin.classList.toggle('selected', k === appState.selectedMapUnit);
+          pin.querySelector('img').style.transform = `rotate(${u.heading}deg)`;
+        }
+      });
+      const sel = MAP_UNITS[appState.selectedMapUnit];
+      document.getElementById('mc-thumb').src = sel.thumb;
+      document.getElementById('mc-title').textContent = sel.title;
+      document.getElementById('mc-sub').textContent = sel.sub;
+      const badge = document.getElementById('mc-badge');
+      badge.textContent = sel.badge;
+      badge.style.color = sel.color;
+      badge.style.background = `${sel.color}28`;
+      const deg = Math.round(sel.heading) % 360;
+      document.getElementById('mc-deg').textContent = `${deg}° ${dirs[Math.round(deg / 45) % 8]}`;
+      document.getElementById('map-heading-slider').value = deg;
+    }
+
+    // Events
+    document.querySelectorAll('[data-mob-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.mobTab)));
+    document.querySelectorAll('[data-set-theme]').forEach(b => b.addEventListener('click', () => {
+      document.documentElement.setAttribute('data-theme', b.dataset.setTheme);
+      document.querySelectorAll('[data-set-theme]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.querySelectorAll('[data-layout-mode]').forEach(b => b.addEventListener('click', () => {
+      document.documentElement.setAttribute('data-layout', b.dataset.layoutMode);
+      document.querySelectorAll('[data-layout-mode]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+
+    document.querySelectorAll('[data-sim-rig]').forEach(b => b.addEventListener('click', () => { appState.rig = b.dataset.simRig; syncAll(); }));
+    document.querySelectorAll('[data-sim-status]').forEach(b => b.addEventListener('click', () => { appState.status = b.dataset.simStatus; syncAll(); }));
+    document.querySelectorAll('[data-sim-tod]').forEach(b => b.addEventListener('click', () => { appState.tod = b.dataset.simTod; syncAll(); }));
+
+    const rigOrder = Object.keys(RIGS);
+    document.getElementById('btn-cycle-rig').addEventListener('click', () => {
+      appState.rig = rigOrder[(rigOrder.indexOf(appState.rig) + 1) % rigOrder.length];
+      syncAll();
+    });
+    const statusOrder = Object.keys(STATUSES);
+    document.getElementById('btn-cycle-status').addEventListener('click', () => {
+      appState.status = statusOrder[(statusOrder.indexOf(appState.status) + 1) % statusOrder.length];
+      syncAll();
+    });
+
+    document.getElementById('qa-doors').addEventListener('click', () => { appState.doorsOpen = !appState.doorsOpen; syncAll(); });
+    document.getElementById('qa-shore').addEventListener('click', () => { appState.shore = !appState.shore; syncAll(); });
+    document.getElementById('qa-lights').addEventListener('click', () => {
+      appState.lights = !appState.lights;
+      if (appState.lights) appState.status = 'code3';
+      else if (appState.status === 'code3') appState.status = 'available';
+      syncAll();
+    });
+    document.getElementById('qa-pretrip').addEventListener('click', () => switchTab('shift'));
+    document.getElementById('qa-hvac').addEventListener('click', () => {
+      appState.bayTemp = appState.bayTemp >= 76 ? 68 : appState.bayTemp + 2;
+      syncAll();
+    });
+    document.getElementById('mob-temp-down').addEventListener('click', () => { appState.bayTemp = Math.max(62, appState.bayTemp - 1); syncAll(); });
+    document.getElementById('mob-temp-up').addEventListener('click', () => { appState.bayTemp = Math.min(84, appState.bayTemp + 1); syncAll(); });
+    document.getElementById('sheet-toggle').addEventListener('click', () => {
+      const extra = document.getElementById('sheet-extra');
+      const open = extra.style.display === 'flex';
+      extra.style.display = open ? 'none' : 'flex';
+    });
+
+    document.querySelectorAll('[data-map-unit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.selectedMapUnit = btn.dataset.mapUnit;
+        updateMapPins();
+      });
+    });
+    document.getElementById('map-heading-slider').addEventListener('input', e => {
+      MAP_UNITS[appState.selectedMapUnit].heading = Number(e.target.value);
+      updateMapPins();
+    });
+    document.getElementById('btn-patrol').addEventListener('click', e => {
+      appState.patrol = !appState.patrol;
+      e.currentTarget.textContent = `Auto-Heading: ${appState.patrol ? 'ON' : 'OFF'}`;
+    });
+
+    // Subtle live GPS heading patrol drift
+    setInterval(() => {
+      if (!appState.patrol) return;
+      MAP_UNITS.als42.heading = (MAP_UNITS.als42.heading + 1.5) % 360;
+      MAP_UNITS.cct07.heading = (MAP_UNITS.cct07.heading + 1.1) % 360;
+      updateMapPins();
+    }, 600);
+
+    renderShiftChecks();
+    updateMapPins();
+    syncAll();
+  </script>
+</body>
+</html>

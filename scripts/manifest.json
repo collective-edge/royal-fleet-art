@@ -1,0 +1,462 @@
+{
+  "singles": [
+    {
+      "name": "RoyalBoxFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBoxFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBoxFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalBoxFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "name": "RoyalVanFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalVanFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalVanFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalVanFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "name": "RoyalNICUFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalNICUFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalNICUFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalNICUFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "name": "RoyalNICUSideProfile",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalNICUSideProfile_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalNICUSideProfile.png",
+      "maxWidth": 1100,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "name": "RoyalUCSFFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalUCSFFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalUCSFFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalUCSFFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "name": "RoyalUCSFSideProfile",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalUCSFSideProfile_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalUCSFSideProfile.png",
+      "maxWidth": 1100,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "name": "RoyalCCTBoxFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalCCTBoxFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalCCTBoxFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalCCTBoxFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "name": "RoyalCCTBoxSideProfile",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalCCTBoxSideProfile_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalCCTBoxSideProfile.png",
+      "maxWidth": 1100,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "name": "RoyalEventUTVFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalEventUTVFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalEventUTVFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalEventUTVFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 240,
+      "satMax": 14,
+      "clearHoles": true,
+      "clearHolesExcludeRects": [
+        [0.18, 0.46, 0.72, 0.76]
+      ]
+    },
+    {
+      "name": "RoyalEventUTVSideProfile",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalEventUTVSideProfile_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalEventUTVSideProfile.png",
+      "maxWidth": 1100,
+      "thresh": 240,
+      "satMax": 14,
+      "clearHoles": true,
+      "clearHolesExcludeRects": [
+        [0.14, 0.48, 0.72, 0.76]
+      ]
+    },
+    {
+      "name": "RoyalEventUTVTopDown",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalEventUTVTopDown_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalEventUTVTopDown.png",
+      "maxHeight": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalEventUTVTopDown_pin.png",
+      "mapPinWidth": 260,
+      "thresh": 236,
+      "satMax": 15,
+      "clearHoles": true,
+      "clearHolesMaxY": 0.16
+    },
+    {
+      "name": "RoyalEventMedTentFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalEventMedTentFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalEventMedTentFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalEventMedTentFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 240,
+      "satMax": 14,
+      "clearHoles": true,
+      "clearHolesMinY": 0.34,
+      "clearHolesExcludeRects": [
+        [0.65, 0.59, 0.78, 0.87]
+      ]
+    },
+    {
+      "name": "RoyalBRCFront34",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBRCFront34_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBRCFront34.png",
+      "maxWidth": 1100,
+      "mapPinOutput": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalBRCFront34_thumb.png",
+      "mapPinWidth": 320,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "name": "RoyalBRCSideProfile",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBRCSideProfile_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBRCSideProfile.png",
+      "maxWidth": 1100,
+      "thresh": 242,
+      "satMax": 12
+    }
+  ],
+  "pairs": [
+    {
+      "nameA": "RoyalBoxSideProfile",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBoxSideProfile_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBoxSideProfile.png",
+      "nameB": "RoyalBoxMechanicalXRay",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBoxMechanicalXRay_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBoxMechanicalXRay.png",
+      "maxWidth": 1100,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "nameA": "RoyalBoxRear34",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBoxRear34_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBoxRear34.png",
+      "nameB": "RoyalBoxRear34DoorsOpen",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBoxRear34DoorsOpen_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBoxRear34DoorsOpen.png",
+      "maxWidth": 1100,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "nameA": "RoyalBoxTopDown",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBoxTopDown_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBoxTopDown.png",
+      "nameB": "RoyalBoxCabinTopDown",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBoxCabinTopDown_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBoxCabinTopDown.png",
+      "maxHeight": 1100,
+      "mapPinOutputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalBoxTopDown_pin.png",
+      "mapPinWidth": 260,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "nameA": "RoyalVanRear34",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalVanRear34_padded.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalVanRear34.png",
+      "nameB": "RoyalVanRear34DoorsOpen",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalVanRear34DoorsOpen_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalVanRear34DoorsOpen.png",
+      "maxWidth": 1100,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "nameA": "RoyalVanSideProfile",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalVanSideProfile_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalVanSideProfile.png",
+      "nameB": "RoyalVanMechanicalXRay",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalVanMechanicalXRay_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalVanMechanicalXRay.png",
+      "maxWidth": 1100,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "nameA": "RoyalVanTopDown",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalVanTopDown_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalVanTopDown.png",
+      "nameB": "RoyalVanCabinTopDown",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalVanCabinTopDown_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalVanCabinTopDown.png",
+      "maxHeight": 1100,
+      "mapPinOutputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalVanTopDown_pin.png",
+      "mapPinWidth": 260,
+      "thresh": 230,
+      "satMax": 16
+    },
+    {
+      "nameA": "RoyalCCTBoxRear34",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalCCTBoxRear34_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalCCTBoxRear34.png",
+      "nameB": "RoyalCCTBoxRear34DoorsOpen",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalCCTBoxRear34DoorsOpen_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalCCTBoxRear34DoorsOpen.png",
+      "maxWidth": 1100,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "nameA": "RoyalCCTBoxTopDown",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalCCTBoxTopDown_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalCCTBoxTopDown.png",
+      "nameB": "RoyalCCTBoxCabinTopDown",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalCCTBoxCabinTopDown_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalCCTBoxCabinTopDown.png",
+      "maxHeight": 1100,
+      "mapPinOutputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalCCTBoxTopDown_pin.png",
+      "mapPinWidth": 260,
+      "thresh": 236,
+      "satMax": 15
+    },
+    {
+      "nameA": "RoyalNICURear34",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalNICURear34_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalNICURear34.png",
+      "nameB": "RoyalNICURear34DoorsOpen",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalNICURear34DoorsOpen_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalNICURear34DoorsOpen.png",
+      "maxWidth": 1100,
+      "thresh": 240,
+      "satMax": 14
+    },
+    {
+      "nameA": "RoyalNICUTopDown",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalNICUTopDown_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalNICUTopDown.png",
+      "nameB": "RoyalNICUCabinTopDown",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalNICUCabinTopDown_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalNICUCabinTopDown.png",
+      "maxHeight": 1100,
+      "mapPinOutputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalNICUTopDown_pin.png",
+      "mapPinWidth": 260,
+      "thresh": 236,
+      "satMax": 15
+    },
+    {
+      "nameA": "RoyalUCSFRear34",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalUCSFRear34_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalUCSFRear34.png",
+      "nameB": "RoyalUCSFRear34DoorsOpen",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalUCSFRear34DoorsOpen_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalUCSFRear34DoorsOpen.png",
+      "maxWidth": 1100,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "nameA": "RoyalUCSFTopDown",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalUCSFTopDown_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalUCSFTopDown.png",
+      "nameB": "RoyalUCSFCabinTopDown",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalUCSFCabinTopDown_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalUCSFCabinTopDown.png",
+      "maxHeight": 1100,
+      "mapPinOutputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalUCSFTopDown_pin.png",
+      "mapPinWidth": 260,
+      "thresh": 236,
+      "satMax": 14
+    },
+    {
+      "nameA": "RoyalBRCRear34",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBRCRear34_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBRCRear34.png",
+      "nameB": "RoyalBRCRear34DoorsOpen",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBRCRear34DoorsOpen_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBRCRear34DoorsOpen.png",
+      "maxWidth": 1100,
+      "thresh": 242,
+      "satMax": 12
+    },
+    {
+      "nameA": "RoyalBRCTopDown",
+      "inputA": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBRCTopDown_raw.jpg",
+      "outputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBRCTopDown.png",
+      "nameB": "RoyalBRCCabinTopDown",
+      "inputB": "/Users/jacob/collective-edge/royal-fleet-art/raw/RoyalBRCCabinTopDown_raw.jpg",
+      "outputB": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/hero/RoyalBRCCabinTopDown.png",
+      "maxHeight": 1100,
+      "mapPinOutputA": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/map-pins/RoyalBRCTopDown_pin.png",
+      "mapPinWidth": 260,
+      "thresh": 242,
+      "satMax": 12
+    }
+  ],
+  "badges": [
+    {
+      "name": "BadgeFernoGurney",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeFernoGurney_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeFernoGurney.png",
+      "size": 256,
+      "clearHoles": true
+    },
+    {
+      "name": "BadgeZollMonitor",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeZollMonitor_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeZollMonitor.png",
+      "size": 256,
+      "clearHoles": true
+    },
+    {
+      "name": "BadgeO2Tank",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeO2Tank_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeO2Tank.png",
+      "size": 256,
+      "clearHoles": false
+    },
+    {
+      "name": "BadgeLightbar",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeLightbar_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeLightbar.png",
+      "size": 256,
+      "clearHoles": false
+    },
+    {
+      "name": "BadgeDieselEngine",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeDieselEngine_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeDieselEngine.png",
+      "size": 256,
+      "clearHoles": true
+    },
+    {
+      "name": "BadgeBrakeCaliper",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeBrakeCaliper_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeBrakeCaliper.png",
+      "size": 256,
+      "clearHoles": true
+    },
+    {
+      "name": "BadgeIsolette",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeIsolette_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeIsolette.png",
+      "size": 256,
+      "clearHoles": true,
+      "clearHolesExcludeRects": [
+        [0.15, 0.0, 0.92, 0.49]
+      ]
+    },
+    {
+      "name": "BadgeVentilator",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeVentilator_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeVentilator.png",
+      "size": 256,
+      "clearHoles": true
+    },
+    {
+      "name": "BadgeMedBag",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeMedBag_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeMedBag.png",
+      "size": 256,
+      "clearHoles": true,
+      "clearHolesExcludeRects": [
+        [0.28, 0.30, 0.48, 0.52],
+        [0.22, 0.65, 0.56, 0.78]
+      ]
+    },
+    {
+      "name": "BadgeRadioDispatch",
+      "input": "/Users/jacob/collective-edge/royal-fleet-art/raw/BadgeRadioDispatch_raw.jpg",
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/cutouts/badges/BadgeRadioDispatch.png",
+      "size": 256,
+      "clearHoles": true
+    }
+  ],
+  "sheets": [
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_fleet_heroes.png",
+      "cols": 4,
+      "names": [
+        "RoyalBoxFront34", "RoyalCCTBoxFront34", "RoyalVanFront34", "RoyalNICUFront34",
+        "RoyalUCSFFront34", "RoyalBRCFront34", "RoyalEventUTVFront34", "RoyalEventMedTentFront34"
+      ]
+    },
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_type3_box_suite.png",
+      "cols": 3,
+      "names": [
+        "RoyalBoxFront34", "RoyalBoxSideProfile", "RoyalBoxMechanicalXRay",
+        "RoyalBoxRear34", "RoyalBoxRear34DoorsOpen", "RoyalBoxCabinTopDown"
+      ]
+    },
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_type2_van_and_pins.png",
+      "cols": 3,
+      "names": [
+        "RoyalVanFront34", "RoyalVanSideProfile", "RoyalVanMechanicalXRay",
+        "RoyalVanRear34", "RoyalVanRear34DoorsOpen", "RoyalVanCabinTopDown"
+      ]
+    },
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_cct_box_suite.png",
+      "cols": 3,
+      "names": [
+        "RoyalCCTBoxFront34", "RoyalCCTBoxSideProfile", "RoyalCCTBoxRear34",
+        "RoyalCCTBoxRear34DoorsOpen", "RoyalCCTBoxTopDown", "RoyalCCTBoxCabinTopDown"
+      ]
+    },
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_nicu_box_suite.png",
+      "cols": 3,
+      "names": [
+        "RoyalNICUFront34", "RoyalNICUSideProfile", "RoyalNICURear34",
+        "RoyalNICURear34DoorsOpen", "RoyalNICUTopDown", "RoyalNICUCabinTopDown"
+      ]
+    },
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_ucsf_peds_suite.png",
+      "cols": 3,
+      "names": [
+        "RoyalUCSFFront34", "RoyalUCSFSideProfile", "RoyalUCSFRear34",
+        "RoyalUCSFRear34DoorsOpen", "RoyalUCSFTopDown", "RoyalUCSFCabinTopDown"
+      ]
+    },
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_event_medical_playa.png",
+      "cols": 5,
+      "names": [
+        "RoyalBRCFront34", "RoyalBRCSideProfile", "RoyalBRCRear34", "RoyalBRCRear34DoorsOpen", "RoyalBRCTopDown",
+        "RoyalBRCCabinTopDown", "RoyalEventUTVFront34", "RoyalEventUTVSideProfile", "RoyalEventUTVTopDown", "RoyalEventMedTentFront34"
+      ]
+    },
+    {
+      "output": "/Users/jacob/collective-edge/royal-fleet-art/previews/qa_sheet_equipment_badges.png",
+      "cols": 5,
+      "names": [
+        "BadgeFernoGurney", "BadgeZollMonitor", "BadgeO2Tank", "BadgeLightbar", "BadgeDieselEngine",
+        "BadgeBrakeCaliper", "BadgeIsolette", "BadgeVentilator", "BadgeMedBag", "BadgeRadioDispatch"
+      ]
+    }
+  ]
+}

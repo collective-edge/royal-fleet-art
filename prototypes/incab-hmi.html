@@ -1,0 +1,2263 @@
+<!doctype html>
+<html lang="en" data-theme="obsidian" data-gear="P" data-code3="off">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Royal Ambulance — 15.6" In-Cab Infotainment HMI Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../spec/tokens.css" />
+  <style>
+    /* Fallback & HMI layout tokens (aligned with royal-brand-kit & spec/tokens.css) */
+    :root {
+      --royal-dark-purple: #2F193B;
+      --royal-royal-purple: #43205B;
+      --royal-purple: #572E72;
+      --royal-light-purple: #8260A2;
+      --royal-tint: #FAF5FD;
+      --cel-ink: #181A1E;
+
+      --ems-ready: #56B580;
+      --ems-ready-base: #1E7A4D;
+      --ems-caution: #F07328;
+      --ems-warn-on-dark: #E9B457;
+      --ems-crimson: #E55353;
+      --ems-o2: #57B8E8;
+      --ems-shore: #7B8FF7;
+      --ems-ucsf: #4F93E8;
+
+      --font-ui: 'Montserrat', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+
+      --ease-rivian: var(--ease-decelerate, cubic-bezier(0.22, 1, 0.36, 1));
+      --ease-snappy: var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+      --mode-accent: var(--accent-primary, #A782CA);
+      --xray-pos: 58%;
+
+      /* Per-rig ground-plane baseline adjustments (1:1 with spec/hotspots.json groundPlaneBaselines) */
+      --baseline-bls: 1px;
+      --baseline-als: 0px;
+      --baseline-cct: 0px;
+      --baseline-nicu: 2px;
+      --baseline-ucsf: -1px;
+      --baseline-brc: 1px;
+    }
+
+    /* Theme 1: Obsidian Night (In-Cab Default — consumes spec/tokens.css) */
+    html[data-theme="obsidian"] {
+      --hmi-bezel: #060709;
+      --hmi-canvas: var(--bg-canvas, #0E0F11);
+      --hmi-surface: var(--bg-surface-1, #15171C);
+      --hmi-surface-2: var(--bg-surface-2, #1C1F26);
+      --hmi-glass: var(--bg-glass, rgba(18, 20, 26, 0.78));
+      --hmi-glass-strong: rgba(15, 17, 22, 0.90);
+      --hmi-border: var(--border-subtle, rgba(255, 255, 255, 0.08));
+      --hmi-border-strong: var(--border-default, rgba(130, 96, 162, 0.26));
+      --hmi-fg-1: var(--text-primary, #F7F8FA);
+      --hmi-fg-2: var(--text-secondary, #C9CBD6);
+      --hmi-fg-3: var(--text-muted, #8E909E);
+      --hmi-pill-bg: rgba(255, 255, 255, 0.06);
+      --hmi-pill-hover: rgba(255, 255, 255, 0.11);
+      --hmi-stage-sky: var(--stage-rim-glow);
+      --hmi-horizon-1: rgba(130, 96, 162, 0.18);
+      --hmi-horizon-2: rgba(16, 18, 24, 0.72);
+      --hmi-horizon-stroke: rgba(255, 255, 255, 0.11);
+      --hmi-ground-shadow: var(--ground-shadow);
+      --hmi-rig-opacity: 1;
+      --hmi-rig-filter: var(--rig-filter);
+    }
+
+    /* Theme 2: Daylight Crisp (High-Glare In-Cab — consumes spec/tokens.css) */
+    html[data-theme="daylight"] {
+      --hmi-bezel: #181A1E;
+      --hmi-canvas: var(--bg-canvas, #F6F4F9);
+      --hmi-surface: var(--bg-surface-1, #FFFFFF);
+      --hmi-surface-2: var(--bg-surface-2, #FAF5FD);
+      --hmi-glass: var(--bg-glass, rgba(255, 255, 255, 0.86));
+      --hmi-glass-strong: rgba(255, 255, 255, 0.94);
+      --hmi-border: var(--border-subtle, #E4E4E9);
+      --hmi-border-strong: var(--border-default, #D0D0D6);
+      --hmi-fg-1: var(--text-primary, #23232A);
+      --hmi-fg-2: var(--text-secondary, #565860);
+      --hmi-fg-3: var(--text-muted, #6D6D77);
+      --hmi-pill-bg: rgba(35, 35, 42, 0.06);
+      --hmi-pill-hover: rgba(35, 35, 42, 0.11);
+      --hmi-stage-sky: radial-gradient(ellipse 90% 70% at 50% 18%, rgba(214, 226, 246, 0.92) 0%, rgba(246, 244, 249, 0.96) 58%, #EAE7F2 100%);
+      --hmi-horizon-1: rgba(87, 46, 114, 0.12);
+      --hmi-horizon-2: rgba(214, 208, 226, 0.65);
+      --hmi-horizon-stroke: rgba(67, 32, 91, 0.16);
+      --hmi-ground-shadow: var(--ground-shadow);
+      --hmi-rig-opacity: 1;
+      --hmi-rig-filter: var(--rig-filter);
+    }
+
+    /* Theme 3: Night-Shift Low-Glare (03:00 AM Dark-Adapted EMS Cabin <= 15 cd/m2 — consumes spec/tokens.css) */
+    html[data-theme="night-shift"] {
+      --hmi-bezel: #020203;
+      --hmi-canvas: var(--bg-canvas, #070709);
+      --hmi-surface: var(--bg-surface-1, #0D0E12);
+      --hmi-surface-2: var(--bg-surface-2, #13141A);
+      --hmi-glass: var(--bg-glass, rgba(10, 11, 15, 0.88));
+      --hmi-glass-strong: rgba(8, 9, 12, 0.95);
+      --hmi-border: var(--border-subtle, rgba(212, 207, 199, 0.08));
+      --hmi-border-strong: var(--border-default, rgba(130, 96, 162, 0.22));
+      --hmi-fg-1: var(--text-primary, #D4CFC7);
+      --hmi-fg-2: var(--text-secondary, #9D9793);
+      --hmi-fg-3: var(--text-muted, #858082);
+      --hmi-pill-bg: rgba(212, 207, 199, 0.06);
+      --hmi-pill-hover: rgba(212, 207, 199, 0.12);
+      --hmi-stage-sky: var(--stage-rim-glow);
+      --hmi-horizon-1: rgba(96, 56, 118, 0.14);
+      --hmi-horizon-2: rgba(7, 7, 9, 0.88);
+      --hmi-horizon-stroke: rgba(155, 123, 184, 0.14);
+      --hmi-ground-shadow: var(--ground-shadow);
+      --hmi-rig-opacity: 0.86;
+      --hmi-rig-filter: var(--rig-filter);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--hmi-bezel);
+      color: var(--hmi-fg-1);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Outer 15.6" Automotive Display Frame */
+    .cockpit-shell {
+      width: 100vw;
+      height: 100vh;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(87, 46, 114, 0.16), transparent 45%),
+        var(--hmi-bezel);
+    }
+
+    .hmi-display {
+      width: 100%;
+      height: 100%;
+      max-width: 1680px;
+      max-height: 980px;
+      background: var(--hmi-canvas);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 0 0 2px rgba(0, 0, 0, 0.85),
+        0 24px 64px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-rows: 56px 1fr;
+      overflow: hidden;
+      position: relative;
+      transition: background 260ms ease, color 260ms ease;
+    }
+
+    /* === ZONE A: TOP TELEMETRY BAR === */
+    .top-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px;
+      background: var(--hmi-surface);
+      border-bottom: 1px solid var(--hmi-border);
+      z-index: 20;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-unit {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-right: 12px;
+      border-right: 1px solid var(--hmi-border);
+    }
+    .crown-mark {
+      width: 26px;
+      height: 26px;
+      color: var(--hmi-fg-1);
+      flex-shrink: 0;
+    }
+    html[data-theme="daylight"] .crown-mark { color: var(--royal-royal-purple); }
+    .unit-id {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+    .unit-shift {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--hmi-fg-3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* P-R-N-D Gear Selector (Rivian Driver-Side) */
+    .gear-strip {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--hmi-pill-bg);
+      border: 1px solid var(--hmi-border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .gear-btn {
+      width: 30px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--hmi-fg-3);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .gear-btn:hover { color: var(--hmi-fg-1); background: var(--hmi-pill-hover); }
+    .gear-btn.active {
+      background: var(--accent-fill, #572E72);
+      color: var(--accent-on-fill, #FFFFFF);
+      box-shadow: 0 2px 8px rgba(87, 46, 114, 0.45);
+    }
+    html[data-gear="D"] .gear-btn[data-gear="D"].active {
+      background: var(--ems-ready-base);
+      box-shadow: 0 2px 10px rgba(30, 122, 77, 0.5);
+    }
+    .speed-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--hmi-fg-2);
+      min-width: 58px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--hmi-pill-bg);
+    }
+    html[data-gear="D"] .speed-readout {
+      color: var(--ems-ready);
+      border: 1px solid rgba(86, 181, 128, 0.35);
+    }
+
+    /* Center Status Pill */
+    .top-center {
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+    .dispatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--hmi-pill-bg);
+      border: 1px solid var(--hmi-border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 200ms ease;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ems-ready);
+      box-shadow: 0 0 10px var(--ems-ready);
+      flex-shrink: 0;
+    }
+    html[data-code3="on"] .dispatch-pill {
+      background: rgba(229, 83, 83, 0.2);
+      border-color: var(--status-code3, var(--ems-crimson));
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+    html[data-theme="daylight"][data-code3="on"] .dispatch-pill {
+      background: #E55353;
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+    html[data-code3="on"] .pulse-dot {
+      background: var(--ems-crimson);
+      box-shadow: 0 0 12px var(--ems-crimson);
+      animation: code3Pulse 640ms infinite alternate;
+    }
+
+    /* Top Right Telemetry & Controls */
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .telemetry-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--hmi-fg-2);
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--hmi-pill-bg);
+      border: 1px solid var(--hmi-border);
+      white-space: nowrap;
+    }
+    .telemetry-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .theme-seg {
+      display: flex;
+      background: var(--hmi-pill-bg);
+      border: 1px solid var(--hmi-border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-seg button {
+      border: none;
+      background: transparent;
+      color: var(--hmi-fg-3);
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .theme-seg button.active {
+      background: var(--accent-fill, #572E72);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+    .nav-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hmi-fg-2);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--hmi-border);
+      background: var(--hmi-pill-bg);
+      transition: all 140ms ease;
+      white-space: nowrap;
+    }
+    .nav-link:hover {
+      border-color: var(--royal-light-purple);
+      color: var(--hmi-fg-1);
+    }
+
+    /* === MAIN BODY GRID (DOCK 88px + STAGE + DRAWER 360px per spec/03) === */
+    .hmi-body {
+      display: grid;
+      grid-template-columns: 88px 1fr 360px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* === ZONE B: DRIVER-SIDE QUICK DOCK (64x64px Glove Targets) === */
+    .driver-dock {
+      background: var(--hmi-surface);
+      border-right: 1px solid var(--hmi-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 8px;
+      z-index: 15;
+    }
+    .dock-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      align-items: center;
+    }
+    .dock-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      background: var(--hmi-pill-bg);
+      color: var(--hmi-fg-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      transition: all 180ms var(--ease-snappy);
+    }
+    .dock-btn svg { width: 22px; height: 22px; stroke-width: 1.9; }
+    .dock-btn span {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .dock-btn:hover {
+      background: var(--hmi-pill-hover);
+      color: var(--hmi-fg-1);
+    }
+    .dock-btn.active {
+      background: rgba(87, 46, 114, 0.28);
+      border-color: var(--royal-light-purple);
+      color: var(--accent-on-fill, #FFFFFF);
+      box-shadow: inset 3px 0 0 var(--mode-accent);
+    }
+    html[data-theme="daylight"] .dock-btn.active {
+      background: var(--royal-purple);
+      color: #FFFFFF;
+      border-color: var(--royal-purple);
+    }
+    .dock-btn.code3-btn {
+      background: rgba(229, 83, 83, 0.14);
+      border-color: rgba(229, 83, 83, 0.35);
+      color: var(--ems-crimson);
+    }
+    html[data-code3="on"] .dock-btn.code3-btn {
+      background: var(--status-code3, var(--ems-crimson));
+      border-color: rgba(255, 142, 142, 0.65);
+      color: var(--accent-on-fill, #FFFFFF);
+      box-shadow: 0 0 24px rgba(229, 83, 83, 0.55);
+      animation: code3Pulse 600ms infinite alternate;
+    }
+    .dock-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ems-ready-base);
+      color: var(--accent-on-fill, #FFFFFF);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .lock-pip {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      display: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ems-caution);
+      color: #181A1E;
+      font-size: 9px;
+      font-weight: 800;
+      place-items: center;
+    }
+    html[data-gear="D"] .dock-btn[data-nhtsa-lock="true"] .lock-pip {
+      display: grid;
+    }
+
+    /* === ZONE C: CEL-SHADED INTERACTIVE VEHICLE STAGE === */
+    .vehicle-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: var(--hmi-canvas);
+      padding: 16px 20px 18px;
+    }
+
+    .stage-atmosphere {
+      position: absolute;
+      inset: 0;
+      background: var(--hmi-stage-sky);
+      transition: background 540ms var(--ease-rivian);
+      pointer-events: none;
+    }
+
+    /* Code-3 Alternating Crimson / Amber Cel Lightbar Glow Wash */
+    .code3-wash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease;
+      z-index: 2;
+    }
+    html[data-code3="on"] .code3-wash {
+      opacity: 1;
+      animation: code3Lightbar var(--dur-code3-cycle, 667ms) steps(2, end) infinite;
+    }
+    @keyframes code3Lightbar {
+      0% {
+        background:
+          radial-gradient(ellipse 46% 36% at 36% 22%, rgba(229, 83, 83, 0.34), transparent 70%),
+          radial-gradient(ellipse 42% 32% at 64% 24%, rgba(240, 115, 40, 0.08), transparent 70%);
+      }
+      50% {
+        background:
+          radial-gradient(ellipse 42% 32% at 36% 22%, rgba(229, 83, 83, 0.08), transparent 70%),
+          radial-gradient(ellipse 48% 36% at 64% 24%, rgba(240, 115, 40, 0.32), transparent 70%);
+      }
+    }
+    @keyframes code3Pulse {
+      from { opacity: 1; }
+      to { opacity: 0.72; }
+    }
+
+    /* Cel-Shaded Bay Area Topographic Horizon SVG */
+    .bay-horizon {
+      position: absolute;
+      left: -6%;
+      right: -6%;
+      bottom: 0;
+      width: 112%;
+      height: 56%;
+      pointer-events: none;
+      transition: transform 620ms var(--ease-rivian);
+      z-index: 1;
+    }
+
+    /* Code-3 Glanceable Takeover Banner (dedicated non-colliding flow strip below stage-top) */
+    .code3-banner {
+      position: relative;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 16px;
+      margin-top: 0;
+      border-radius: 12px;
+      background: rgba(229, 83, 83, 0.94);
+      border: 0 solid rgba(255, 158, 158, 0.65);
+      color: var(--accent-on-fill, #FFFFFF);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 10px 28px rgba(229, 83, 83, 0.42);
+      transition: all 240ms var(--ease-snappy);
+    }
+    html[data-theme="night-shift"] .code3-banner {
+      background: rgba(196, 72, 72, 0.90);
+      border-color: rgba(212, 207, 199, 0.25);
+    }
+    html[data-code3="on"] .code3-banner {
+      max-height: 46px;
+      opacity: 1;
+      padding: 8px 16px;
+      margin-top: 10px;
+      border-width: 1px;
+      pointer-events: auto;
+    }
+    .code3-banner button {
+      border: 1px solid rgba(212, 207, 199, 0.45);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--accent-on-fill, #FFFFFF);
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Stage Top Row: Service-Line Mode Switcher + Bay Area Atmosphere Label */
+    .stage-top {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .service-modes {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--hmi-glass);
+      border: 1px solid var(--hmi-border);
+      backdrop-filter: blur(12px);
+    }
+    .mode-pill {
+      height: 36px;
+      padding: 0 13px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--hmi-fg-2);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 180ms var(--ease-snappy);
+    }
+    .mode-pill:hover { color: var(--hmi-fg-1); background: var(--hmi-pill-hover); }
+    .mode-pill .pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--hmi-fg-3);
+    }
+    .mode-pill.active {
+      background: rgba(87, 46, 114, 0.42);
+      border-color: var(--mode-accent);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+    html[data-theme="daylight"] .mode-pill.active {
+      background: var(--royal-purple);
+      color: #FFFFFF;
+    }
+    .mode-pill.active .pip {
+      background: var(--mode-accent);
+      box-shadow: 0 0 8px var(--mode-accent);
+    }
+
+    .stage-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: var(--hmi-glass);
+      border: 1px solid var(--hmi-border);
+      backdrop-filter: blur(10px);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hmi-fg-2);
+    }
+    .stage-meta-pill strong { color: var(--hmi-fg-1); }
+
+    /* Center Interactive Rig Viewport */
+    .rig-viewport {
+      position: relative;
+      z-index: 6;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+    }
+
+    /* Ground-plane contact shadow */
+    .ground-plane {
+      position: absolute;
+      bottom: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(74%, 580px);
+      height: 46px;
+      border-radius: 50%;
+      background: var(--hmi-ground-shadow);
+      transition: transform 380ms var(--ease-rivian), opacity 260ms ease, width 380ms var(--ease-rivian);
+      pointer-events: none;
+    }
+    .rig-viewport[data-view="cutaway"] .ground-plane {
+      width: 240px;
+      bottom: 6%;
+      opacity: 0.48;
+    }
+
+    /* Vehicle Image Stack */
+    .rig-stack {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+      transition: transform 420ms var(--ease-rivian), opacity 180ms ease;
+    }
+    .rig-stack.shifting {
+      opacity: 0;
+      transform: translateX(24px) translateY(6px) scale(0.96);
+    }
+    .rig-stack.suspension-drop {
+      transform: translateY(5px) scale(0.992);
+    }
+
+    .rig-layer-wrap {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      max-height: 100%;
+    }
+    .rig-img {
+      grid-area: 1 / 1;
+      max-width: min(640px, 100%);
+      max-height: min(420px, 54vh);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      opacity: var(--hmi-rig-opacity);
+      filter: var(--hmi-rig-filter);
+      transition: opacity 320ms var(--ease-rivian), filter 260ms ease;
+      pointer-events: none;
+    }
+    .rig-viewport[data-view="cutaway"] .rig-img {
+      max-height: min(440px, 57vh);
+    }
+
+    .rig-img.overlay-img {
+      opacity: 0;
+    }
+    .rig-layer-wrap.show-alt .rig-img.overlay-img {
+      opacity: var(--hmi-rig-opacity);
+    }
+
+    /* Mechanical X-Ray Sweep Clip-Path Mode */
+    .rig-layer-wrap.xray-sweep .rig-img.overlay-img {
+      opacity: var(--hmi-rig-opacity);
+      clip-path: inset(0 calc(100% - var(--xray-pos)) 0 0);
+      transition: none;
+    }
+    .xray-beam {
+      position: absolute;
+      top: 4%;
+      bottom: 4%;
+      left: var(--xray-pos);
+      width: 2px;
+      background: linear-gradient(180deg, transparent, #B58CE0 20%, var(--accent-on-fill, #FFFFFF) 50%, #B58CE0 80%, transparent);
+      box-shadow: 0 0 18px 3px rgba(181, 140, 224, 0.75);
+      pointer-events: none;
+      display: none;
+      z-index: 8;
+    }
+    .rig-layer-wrap.xray-sweep .xray-beam { display: block; }
+
+    /* Patient Bay Cutaway Hotspots (normalized % coordinates) */
+    .hotspot-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: none;
+    }
+    .hotspot-layer.visible { display: block; }
+    .hs-pin {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      margin: -15px 0 0 -15px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-on-fill, #FFFFFF);
+      background: rgba(87, 46, 114, 0.94);
+      color: var(--accent-on-fill, #FFFFFF);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 6px rgba(130, 96, 162, 0.34), 0 6px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 160ms var(--ease-snappy), background 160ms ease;
+    }
+    .hs-pin:hover, .hs-pin.active {
+      transform: scale(1.22);
+      background: var(--ems-crimson);
+      box-shadow: 0 0 0 8px rgba(229, 83, 83, 0.35), 0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Floating Contextual Stage Controls (Rivian-style vehicle callout chips) */
+    .stage-callout {
+      position: absolute;
+      z-index: 11;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: var(--hmi-glass-strong);
+      border: 1px solid var(--hmi-border-strong);
+      color: var(--hmi-fg-1);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: all 160ms var(--ease-snappy);
+    }
+    .stage-callout:hover { transform: translateY(-1px); border-color: var(--mode-accent); }
+    .stage-callout.on {
+      background: var(--accent-fill, var(--royal-purple));
+      border-color: var(--royal-light-purple);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+    .stage-callout .status-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--hmi-fg-3);
+    }
+    .stage-callout.on .status-pip {
+      background: var(--ems-ready);
+      box-shadow: 0 0 8px var(--ems-ready);
+    }
+    .callout-tl { top: 14px; left: 6px; }
+    .callout-tr { top: 14px; right: 6px; }
+    .callout-bl { bottom: 10px; left: 6px; }
+
+    /* X-Ray Sweep Control Bar (visible in Side X-Ray view for Box) */
+    .xray-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      background: var(--hmi-glass-strong);
+      border: 1px solid var(--hmi-border-strong);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .xray-bar.visible { display: flex; }
+    .xray-bar label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--hmi-fg-2);
+      white-space: nowrap;
+    }
+    .xray-bar input[type="range"] {
+      width: 180px;
+      accent-color: #A782CA;
+      cursor: pointer;
+    }
+    .xray-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--hmi-fg-1);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* Stage Bottom Row: View Switcher + Inline Action Toggle */
+    .stage-bottom {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--hmi-glass);
+      border: 1px solid var(--hmi-border);
+      backdrop-filter: blur(12px);
+    }
+    .view-tab {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--hmi-fg-2);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 160ms var(--ease-snappy);
+    }
+    .view-tab:hover { color: var(--hmi-fg-1); background: var(--hmi-pill-hover); }
+    .view-tab.active {
+      background: var(--accent-fill, #572E72);
+      border-color: var(--royal-light-purple);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+    .view-tab:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .stage-primary-action {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--hmi-border-strong);
+      background: var(--hmi-glass-strong);
+      color: var(--hmi-fg-1);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 160ms var(--ease-snappy);
+    }
+    .stage-primary-action:hover { border-color: var(--mode-accent); }
+    .stage-primary-action.active {
+      background: var(--accent-fill, var(--royal-purple));
+      border-color: var(--royal-light-purple);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+
+    /* === ZONE D: CONTEXTUAL RIGHT CLINICAL & VEHICLE DRAWER === */
+    .right-drawer {
+      background: var(--hmi-surface);
+      border-left: 1px solid var(--hmi-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+      z-index: 15;
+    }
+
+    .drawer-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--hmi-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drawer-eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--royal-light-purple);
+    }
+    html[data-theme="daylight"] .drawer-eyebrow { color: var(--royal-purple); }
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-top: 2px;
+    }
+
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-scroll::-webkit-scrollbar { width: 5px; }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: rgba(130, 96, 162, 0.35);
+      border-radius: 999px;
+    }
+
+    .drawer-panel { display: none; flex-direction: column; gap: 12px; }
+    .drawer-panel.active { display: flex; }
+
+    .d-card {
+      background: var(--hmi-surface-2);
+      border: 1px solid var(--hmi-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .d-card-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--hmi-fg-3);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .spec-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric-tile {
+      background: var(--hmi-pill-bg);
+      border: 1px solid var(--hmi-border);
+      border-radius: 11px;
+      padding: 10px 11px;
+    }
+    .metric-tile small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--hmi-fg-3);
+    }
+    .metric-tile strong {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--hmi-fg-1);
+    }
+    .metric-tile .sub-note {
+      font-size: 10px;
+      color: var(--ems-ready);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    html[data-theme="daylight"] .metric-tile .sub-note { color: var(--ems-ready-base); }
+
+    /* Quick Action Grid inside Fleet Drawer */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .q-tile {
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--hmi-border);
+      background: var(--hmi-pill-bg);
+      color: var(--hmi-fg-1);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 150ms ease;
+    }
+    .q-tile:hover { border-color: var(--royal-light-purple); }
+    .q-tile.on {
+      background: rgba(87, 46, 114, 0.34);
+      border-color: var(--royal-light-purple);
+    }
+    html[data-theme="daylight"] .q-tile.on {
+      background: var(--royal-purple);
+      color: #FFFFFF;
+    }
+    .q-tile small {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--hmi-fg-3);
+    }
+    html[data-theme="daylight"] .q-tile.on small { color: rgba(255, 255, 255, 0.78); }
+    .q-tile b { font-size: 12.5px; font-weight: 700; }
+
+    /* Equipment Mini Strip */
+    .equip-strip {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .equip-strip img {
+      width: 44px;
+      height: 44px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--hmi-pill-bg);
+      border: 1px solid var(--hmi-border);
+      object-fit: contain;
+    }
+
+    /* HVAC Dual-Zone Stepper */
+    .hvac-zone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .temp-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--hmi-border);
+      background: var(--hmi-pill-bg);
+      color: var(--hmi-fg-1);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 140ms ease;
+    }
+    .temp-btn:hover { background: var(--hmi-pill-hover); border-color: var(--royal-light-purple); }
+    .temp-val {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+    .fan-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .fan-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--hmi-border);
+      background: var(--hmi-pill-bg);
+      color: var(--hmi-fg-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fan-btn.active {
+      background: var(--accent-fill, var(--royal-purple));
+      border-color: var(--royal-light-purple);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+
+    /* Pre-Trip Shift Check List (with 6 Equipment Badges) */
+    .pretrip-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .progress-bar-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--hmi-pill-bg);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--ems-ready);
+      border-radius: 999px;
+      transition: width 260ms var(--ease-snappy);
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--hmi-border);
+      background: var(--hmi-pill-bg);
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .check-item:hover { border-color: var(--royal-light-purple); }
+    .check-item.checked {
+      border-color: rgba(86, 181, 128, 0.45);
+      background: rgba(30, 122, 77, 0.14);
+    }
+    .check-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .check-info { flex: 1; min-width: 0; }
+    .check-info strong { display: block; font-size: 12px; font-weight: 700; }
+    .check-info span { display: block; font-size: 10.5px; color: var(--hmi-fg-3); }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--hmi-border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .check-item.checked .check-box {
+      background: var(--ems-ready-base);
+      border-color: var(--ems-ready);
+      color: var(--accent-on-fill, #FFFFFF);
+    }
+
+    /* Clinical Hotspot List */
+    .hs-list-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--hmi-border);
+      background: var(--hmi-pill-bg);
+      color: var(--hmi-fg-1);
+      text-align: left;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .hs-list-btn:hover { border-color: var(--royal-light-purple); }
+    .hs-list-btn.active {
+      background: rgba(87, 46, 114, 0.34);
+      border-color: var(--mode-accent);
+    }
+    html[data-theme="daylight"] .hs-list-btn.active {
+      background: var(--royal-purple);
+      color: #FFFFFF;
+    }
+    .hs-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-fill, var(--royal-purple));
+      color: var(--accent-on-fill, #FFFFFF);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .hs-list-btn.active .hs-num { background: var(--ems-crimson); }
+
+    /* NHTSA Moving-Vehicle Lockout Overlay */
+    .nhtsa-lockout {
+      position: absolute;
+      inset: 58px 0 0 0;
+      z-index: 25;
+      background: var(--hmi-glass-strong);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      gap: 12px;
+    }
+    .nhtsa-lockout.visible { display: flex; }
+    .nhtsa-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(240, 115, 40, 0.16);
+      border: 1px solid rgba(240, 115, 40, 0.45);
+      color: var(--ems-caution);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .nhtsa-lockout h3 { font-size: 16px; font-weight: 800; }
+    .nhtsa-lockout p { font-size: 12px; color: var(--hmi-fg-2); line-height: 1.5; max-width: 260px; }
+    .btn-park {
+      margin-top: 4px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent-fill, var(--royal-purple));
+      color: var(--accent-on-fill, #FFFFFF);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1340px) {
+      .hmi-body { grid-template-columns: 80px 1fr 330px; }
+      .top-bar { gap: 10px; padding: 0 12px; }
+      .top-right { gap: 6px; }
+      .telemetry-chip.hide-md { display: none; }
+      .dispatch-pill { padding: 5px 11px; font-size: 10.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cockpit-shell">
+    <main class="hmi-display" aria-label="Royal Ambulance 15.6 inch In-Cab Infotainment HMI">
+      <!-- ZONE A: PERSISTENT TOP TELEMETRY BAR -->
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="brand-unit">
+            <svg class="crown-mark" viewBox="0 0 692.1 692.1" aria-hidden="true">
+              <path fill="currentColor" d="M47.8,346.1c0-171.1,144-308.5,317.3-297.7,148.6,9.2,269.5,130.1,278.7,278.7,10.8,173.4-126.7,317.3-297.7,317.3h0c-164.7-.2-298.1-133.6-298.3-298.3ZM0,346.1c0,191.1,154.9,346.1,346.1,346.1s346.1-154.9,346.1-346.1S537.2,0,346.1,0,0,154.9,0,346.1"/>
+              <path fill="currentColor" d="M396.4,392.6l55.3,36.4-29.9,45.5-47.7-31.4v57.1h-54.4v-57.1l-47.7,31.4-29.9-45.5,55.3-36.4-55.3-36.4,29.9-45.5,47.7,31.4v-57h54.4v57.1l47.7-31.4,29.9,45.5-55.3,36.3ZM582.1,224.9c-13.6,0-24.6,11-24.6,24.6,0,8.1,4,15.7,10.7,20.3-53.8,40.1-100.8,6.8-102.2-54.6,13.5-2.4,22.4-15.2,20.1-28.7-2.4-13.5-15.2-22.4-28.7-20.1-13.5,2.4-22.4,15.2-20.1,28.7,1.6,9.2,8.3,16.7,17.2,19.4h0c-19.8,59.7-93.5,41.5-101.8-40h0c13.2-3.2,21.3-16.5,18.1-29.7-2.7-11-12.4-18.7-23.7-18.8h0c-13.6,0-24.5,11.2-24.4,24.8,0,11.3,7.8,21.1,18.8,23.7h0c-8.3,81.4-82,100-101.8,40h0c12.9-4,20.2-17.7,16.2-30.6-4-12.9-17.7-20.2-30.6-16.2-12.9,4-20.2,17.7-16.2,30.6,2.7,8.7,10,15.3,19,16.9-1.4,61.5-48.1,94.7-102.2,54.6,11.3-7.6,14.3-23,6.7-34.3-7.6-11.3-23-14.3-34.3-6.7-11.3,7.6-14.3,23-6.7,34.3,4.3,6.3,11.2,10.4,18.9,10.9,43.2,52.1,30.8,190.3,20.4,223.5-4.3,3.7-5,10.1-1.7,14.7,17.8,21.1,118,31.2,218.1,31.1h0c100,0,200.3-10.2,218.1-31.1,3.3-4.6,2.6-11-1.7-14.7-10.4-33.1-23.1-171.4,20.4-223.5,13.5-.5,24.1-11.9,23.6-25.5-.5-13.5-11.9-24.1-25.5-23.6h0"/>
+            </svg>
+            <div>
+              <div class="unit-id" id="top-unit-id">UNIT ALS-42</div>
+              <div class="unit-shift" id="top-shift">A-SHIFT · OAKLAND</div>
+            </div>
+          </div>
+
+          <div class="gear-strip" role="radiogroup" aria-label="Gear Selector">
+            <button class="gear-btn active" data-gear="P" aria-checked="true">P</button>
+            <button class="gear-btn" data-gear="R" aria-checked="false">R</button>
+            <button class="gear-btn" data-gear="N" aria-checked="false">N</button>
+            <button class="gear-btn" data-gear="D" aria-checked="false">D</button>
+          </div>
+          <div class="speed-readout" id="speed-readout">0 MPH</div>
+        </div>
+
+        <div class="top-center">
+          <div class="dispatch-pill" id="dispatch-pill">
+            <span class="pulse-dot"></span>
+            <span id="dispatch-text">AVAILABLE · SAN LEANDRO HQ</span>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div class="telemetry-chip hide-md" title="Bay Area Ambient Temp">64°F SFO</div>
+          <div class="telemetry-chip" title="Main M-Cylinder Medical Oxygen">
+            <span class="dot" style="background:var(--ems-o2);"></span>
+            <span id="top-o2">2,050 PSI</span>
+          </div>
+          <div class="telemetry-chip" id="top-power-chip" title="Shore Power & Aux 12V Battery">
+            <span class="dot" style="background:var(--ems-shore);"></span>
+            <span id="top-power">SHORE 120V</span>
+          </div>
+          <div class="theme-seg" role="group" aria-label="Display Theme">
+            <button class="active" data-set-theme="obsidian">Night</button>
+            <button data-set-theme="daylight">Day</button>
+            <button data-set-theme="night-shift">Low-Glare</button>
+          </div>
+          <a class="nav-link" href="mobile-app.html">Mobile</a>
+          <a class="nav-link" href="../showcase.html">Spec Hub</a>
+        </div>
+      </header>
+
+      <!-- MAIN BODY -->
+      <div class="hmi-body">
+        <!-- ZONE B: PERSISTENT DRIVER-SIDE QUICK DOCK (64x64px) -->
+        <nav class="driver-dock" aria-label="Primary HMI Controls">
+          <div class="dock-group">
+            <button class="dock-btn active" data-drawer="fleet" title="Fleet & Vehicle Overview">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+              <span>Fleet</span>
+            </button>
+            <button class="dock-btn" data-drawer="hvac" title="Dual-Zone Cab & Patient Bay HVAC">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+              <span>Bay HVAC</span>
+            </button>
+            <button class="dock-btn" data-drawer="pretrip" data-nhtsa-lock="true" title="Pre-Trip Shift Equipment Check (Park Only)">
+              <span class="dock-badge" id="pretrip-badge">4</span>
+              <span class="lock-pip" title="Locked in Drive">!</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Pre-Trip</span>
+            </button>
+            <button class="dock-btn" data-drawer="clinical" data-nhtsa-lock="true" title="Patient Bay Cutaway & Hotspots (Park Only)">
+              <span class="lock-pip" title="Locked in Drive">!</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+              <span>Clinical</span>
+            </button>
+          </div>
+
+          <div class="dock-group">
+            <button class="dock-btn code3-btn" id="btn-code3" title="Toggle Code-3 Emergency Lights & Siren">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><path d="M4.93 4.93l2.12 2.12"/><path d="M19.07 4.93l-2.12 2.12"/><path d="M7 18h10l-1-7a4 4 0 0 0-8 0l-1 7Z"/><path d="M5 18h14v3H5z"/></svg>
+              <span>Code 3</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- ZONE C: EXPANSIVE CEL-SHADED VEHICLE STAGE -->
+        <section class="vehicle-stage" aria-label="Interactive Vehicle Stage">
+          <div class="stage-atmosphere" id="stage-atmosphere"></div>
+          <div class="code3-wash" aria-hidden="true"></div>
+
+          <!-- Cel-Shaded Bay Area Horizon & Topographic Contours -->
+          <svg class="bay-horizon" id="bay-horizon" viewBox="0 0 1400 420" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Distant Bay Area / Marin / East Bay Hills -->
+            <path d="M0,260 Q170,175 360,228 T760,192 T1120,234 T1400,196 L1400,420 L0,420 Z" fill="var(--hmi-horizon-1)" stroke="var(--hmi-horizon-stroke)" stroke-width="2" />
+            <!-- Subtle Golden Gate / Bay Bridge Truss Silhouette -->
+            <g stroke="var(--hmi-horizon-stroke)" stroke-width="1.6" fill="none" opacity="0.65">
+              <line x1="920" y1="145" x2="920" y2="232" />
+              <line x1="1080" y1="158" x2="1080" y2="232" />
+              <path d="M840,224 Q920,148 1000,214 Q1080,158 1170,226" />
+              <line x1="840" y1="214" x2="1170" y2="214" />
+            </g>
+            <!-- Foreground Cel Topographic Contour -->
+            <path d="M0,316 Q280,278 580,308 T1120,290 T1400,312 L1400,420 L0,420 Z" fill="var(--hmi-horizon-2)" stroke="var(--hmi-horizon-stroke)" stroke-width="1.5" />
+            <!-- Ground Plane Guide Line -->
+            <line x1="0" y1="352" x2="1400" y2="352" stroke="var(--hmi-horizon-stroke)" stroke-dasharray="10 12" stroke-width="1.2" />
+          </svg>
+
+          <!-- Stage Top Controls: Service-Line Mode Switcher -->
+          <div class="stage-top">
+            <div class="service-modes" id="service-modes" role="tablist" aria-label="Fleet Service Line Mode">
+              <button class="mode-pill" data-mode="bls"><span class="pip"></span>BLS</button>
+              <button class="mode-pill active" data-mode="als"><span class="pip"></span>ALS</button>
+              <button class="mode-pill" data-mode="cct"><span class="pip"></span>CCT</button>
+              <button class="mode-pill" data-mode="nicu"><span class="pip"></span>NICU</button>
+              <button class="mode-pill" data-mode="ucsf"><span class="pip"></span>UCSF</button>
+              <button class="mode-pill" data-mode="event"><span class="pip"></span>PLAYA</button>
+            </div>
+            <div class="stage-meta-pill" id="stage-meta-pill">
+              <strong id="stage-rig-label">Type III Old Box (Legacy)</strong>
+              <span>·</span>
+              <span id="stage-view-label">Front 3/4</span>
+            </div>
+          </div>
+
+          <!-- Code-3 Takeover Banner (dedicated flow strip below top pills — zero collision) -->
+          <div class="code3-banner" id="code3-banner" role="alert">
+            <span>CODE 3 ACTIVE · SAE CLASS 1 LIGHTBAR + WAIL SIREN</span>
+            <button id="btn-code3-cancel">Stand Down</button>
+          </div>
+
+          <!-- Center Vehicle Stage -->
+          <div class="rig-viewport" id="rig-viewport" data-view="front">
+            <div class="ground-plane" id="ground-plane"></div>
+
+            <!-- Floating Rivian-Style Quick Callouts -->
+            <button class="stage-callout callout-tl on" id="callout-shore" title="Toggle Shore Power Connection">
+              <span class="status-pip"></span>
+              <span id="callout-shore-txt">Shore Power · Connected</span>
+            </button>
+            <button class="stage-callout callout-tr" id="callout-baytemp" title="Jump to Patient Bay HVAC">
+              <span class="status-pip" style="background:var(--ems-o2);box-shadow:0 0 8px var(--ems-o2);"></span>
+              <span id="callout-baytemp-txt">Patient Bay · 70°F</span>
+            </button>
+
+            <div class="rig-stack" id="rig-stack">
+              <div class="rig-layer-wrap" id="rig-layer-wrap">
+                <img class="rig-img base-img" id="rig-img-base" src="../cutouts/hero/RoyalBoxFront34.png" alt="Royal Ambulance Active Rig" />
+                <img class="rig-img overlay-img" id="rig-img-alt" src="../cutouts/hero/RoyalBoxFront34.png" alt="Royal Ambulance Alternate State" />
+                <div class="xray-beam" id="xray-beam"></div>
+                <div class="hotspot-layer" id="hotspot-layer"></div>
+              </div>
+            </div>
+
+            <!-- Interactive X-Ray Sweep Slider (Side X-Ray view) -->
+            <div class="xray-bar" id="xray-bar">
+              <label for="xray-slider">X-Ray Sweep</label>
+              <input type="range" id="xray-slider" min="0" max="100" value="58" />
+              <span class="xray-pct" id="xray-pct">58%</span>
+            </div>
+          </div>
+
+          <!-- Stage Bottom Row: Multi-Angle Views & Context Toggle -->
+          <div class="stage-bottom">
+            <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Vehicle Camera Angle">
+              <button class="view-tab active" data-view="front">Front 3/4</button>
+              <button class="view-tab" data-view="rear">Rear Doors</button>
+              <button class="view-tab" data-view="side">Side X-Ray</button>
+              <button class="view-tab" data-view="cutaway">Bay Cutaway</button>
+            </div>
+
+            <button class="stage-primary-action" id="stage-alt-btn" style="display:none;">
+              <span id="stage-alt-label">Open Rear Doors</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ZONE D: CONTEXTUAL RIGHT DRAWER -->
+        <aside class="right-drawer" aria-label="Vehicle and Clinical Details">
+          <div class="drawer-header">
+            <div>
+              <div class="drawer-eyebrow" id="drawer-eyebrow">ALS · TYPE III OLD BOX (LEGACY)</div>
+              <div class="drawer-title" id="drawer-title">Unit Overview</div>
+            </div>
+          </div>
+
+          <div class="drawer-scroll">
+            <!-- PANEL 1: FLEET OVERVIEW -->
+            <div class="drawer-panel active" id="panel-fleet">
+              <div class="d-card">
+                <div class="d-card-label">
+                  <span>Active Service Configuration</span>
+                  <span id="fleet-chassis-tag" style="color:var(--hmi-fg-1);">Ford E-450</span>
+                </div>
+                <p id="fleet-desc" style="font-size:12px;color:var(--hmi-fg-2);line-height:1.5;margin-bottom:10px;">
+                  Type III Old Box — Legacy White &amp; Purple Livery (distinct from current all-purple Type III boxes), equipped with Zoll X Series 12-lead ECG/defib, ALS pharmacology vault, and Ferno POWER X1 cot.
+                </p>
+                <div class="equip-strip" id="fleet-badges"></div>
+              </div>
+
+              <div class="spec-grid-2">
+                <div class="metric-tile">
+                  <small>Main O2 Tank</small>
+                  <strong id="m-o2">2,050 PSI</strong>
+                  <div class="sub-note" id="m-o2-sub">M-Cylinder · Full</div>
+                </div>
+                <div class="metric-tile">
+                  <small>Zoll X Series</small>
+                  <strong id="m-zoll">98% · OK</strong>
+                  <div class="sub-note" id="m-zoll-sub">Self-Test Passed</div>
+                </div>
+                <div class="metric-tile">
+                  <small id="m-ferno-lbl">Ferno POWER X1</small>
+                  <strong id="m-ferno">LOCKED</strong>
+                  <div class="sub-note" id="m-ferno-sub">96% Battery</div>
+                </div>
+                <div class="metric-tile">
+                  <small id="m-fuel-lbl">Diesel / DEF</small>
+                  <strong id="m-fuel">86% · 312m</strong>
+                  <div class="sub-note" id="m-fuel-sub">V8 Turbo-Diesel</div>
+                </div>
+              </div>
+
+              <div class="d-card">
+                <div class="d-card-label"><span>Quick Vehicle Controls</span></div>
+                <div class="quick-grid">
+                  <button class="q-tile" id="q-doors">
+                    <small>Patient Doors</small>
+                    <b id="q-doors-val">Closed</b>
+                  </button>
+                  <button class="q-tile on" id="q-shore">
+                    <small>Shore Power</small>
+                    <b id="q-shore-val">120V Active</b>
+                  </button>
+                  <button class="q-tile on" id="q-bayled">
+                    <small>Bay LEDs</small>
+                    <b id="q-bayled-val">Clinical 80%</b>
+                  </button>
+                  <button class="q-tile" id="q-xray">
+                    <small>Mechanical</small>
+                    <b id="q-xray-val">X-Ray Off</b>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 2: DUAL-ZONE BAY HVAC -->
+            <div class="drawer-panel" id="panel-hvac">
+              <div class="d-card">
+                <div class="d-card-label">
+                  <span>Patient Bay Climate (Rear)</span>
+                  <span style="color:var(--ems-o2);">HEPA 18 ACH</span>
+                </div>
+                <div class="hvac-zone">
+                  <button class="temp-btn" data-temp-target="bay" data-delta="-1" aria-label="Decrease patient bay temperature">−</button>
+                  <div>
+                    <div class="temp-val" id="bay-temp-val">70°F</div>
+                    <div style="font-size:10.5px;color:var(--hmi-fg-3);text-align:center;" id="bay-temp-mode">Clinical Comfort</div>
+                  </div>
+                  <button class="temp-btn" data-temp-target="bay" data-delta="1" aria-label="Increase patient bay temperature">+</button>
+                </div>
+                <div class="fan-pills" id="bay-fan-pills">
+                  <button class="fan-btn" data-fan="1">1</button>
+                  <button class="fan-btn" data-fan="2">2</button>
+                  <button class="fan-btn active" data-fan="3">3</button>
+                  <button class="fan-btn" data-fan="4">4</button>
+                  <button class="fan-btn" data-fan="5">MAX</button>
+                </div>
+              </div>
+
+              <div class="d-card">
+                <div class="d-card-label"><span>Driver Cab Climate (Front)</span><span>SYNC OFF</span></div>
+                <div class="hvac-zone">
+                  <button class="temp-btn" data-temp-target="cab" data-delta="-1" aria-label="Decrease driver cab temperature">−</button>
+                  <div>
+                    <div class="temp-val" id="cab-temp-val">68°F</div>
+                    <div style="font-size:10.5px;color:var(--hmi-fg-3);text-align:center;">Auto Defog Active</div>
+                  </div>
+                  <button class="temp-btn" data-temp-target="cab" data-delta="1" aria-label="Increase driver cab temperature">+</button>
+                </div>
+              </div>
+
+              <div class="d-card">
+                <div class="d-card-label"><span>Clinical Climate Presets</span></div>
+                <div class="quick-grid">
+                  <button class="q-tile" id="preset-trauma"><small>Trauma Warm</small><b>76°F Bay</b></button>
+                  <button class="q-tile" id="preset-nicu"><small>NICU Isolette</small><b>80°F Bay</b></button>
+                  <button class="q-tile on" id="preset-hepa"><small>Negative Press.</small><b>HEPA Active</b></button>
+                  <button class="q-tile" id="preset-std"><small>Standard IFT</small><b>70°F Bay</b></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 3: PRE-TRIP SHIFT CHECK (6 EQUIPMENT BADGES) -->
+            <div class="drawer-panel" id="panel-pretrip">
+              <div class="d-card">
+                <div class="d-card-label">
+                  <span>Shift Pre-Trip Readiness</span>
+                  <span id="pretrip-count" style="font-family:var(--font-mono);color:var(--hmi-fg-1);">4 / 6</span>
+                </div>
+                <div class="pretrip-progress">
+                  <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="pretrip-fill" style="width:66.6%;"></div>
+                  </div>
+                  <button id="btn-verify-all" style="border:1px solid var(--hmi-border-strong);background:var(--hmi-pill-bg);color:var(--hmi-fg-1);font-family:var(--font-ui);font-size:10.5px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;">Verify All</button>
+                </div>
+              </div>
+              <div id="pretrip-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <!-- PANEL 4: CLINICAL BAY CUTAWAY & HOTSPOTS -->
+            <div class="drawer-panel" id="panel-clinical">
+              <div class="d-card" id="hs-active-card">
+                <div class="d-card-label">
+                  <span id="hs-card-tag">HOTSPOT #3 · PATIENT BAY</span>
+                  <span id="hs-card-status" style="color:var(--ems-ready);">READY</span>
+                </div>
+                <h3 id="hs-card-title" style="font-size:14.5px;font-weight:800;margin-bottom:6px;">Ferno POWER X1 / iN∫X Cot</h3>
+                <p id="hs-card-desc" style="font-size:12px;color:var(--hmi-fg-2);line-height:1.5;margin-bottom:8px;">
+                  Brushed aluminum powered undercarriage verified, battery 96%, Royal Purple mattress &amp; 5-point patient restraint latched to floor track.
+                </p>
+                <div id="hs-card-metric" style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--ems-o2);">Battery 96% · Load Track Latched</div>
+              </div>
+              <div id="hs-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </div>
+          </div>
+
+          <!-- NHTSA MOVING-VEHICLE SAFETY LOCKOUT OVERLAY -->
+          <div class="nhtsa-lockout" id="nhtsa-lockout" role="alert">
+            <div class="nhtsa-icon">D</div>
+            <h3>NHTSA Moving-Vehicle Lockout</h3>
+            <p>Detailed pre-trip checklists and patient-bay hotspot inspection are locked while in <strong>Drive (&gt;5 mph)</strong> to preserve &lt;2s glance safety. Code-3 &amp; HVAC remain active.</p>
+            <button class="btn-park" id="btn-shift-park">Shift to Park (P) to Unlock</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // === SINGLE-SOURCE FALLBACK HOTSPOTS (1:1 mirror of spec/hotspots.json; live-loaded over http://) ===
+    let HOTSPOTS_DATA = {
+      'cabin-top-down': [
+        { id: 'cab-mdt', num: 1, x: 50.0, y: 29.5, label: 'Cab MDT Dispatch Terminal', status: 'ONLINE', metric: 'ONLINE · 42 ms', desc: 'CAD telemetry active, unit logged on shift, AVL 1 Hz GPS locked, Bay Area radio channels verified.' },
+        { id: 'med-vault', num: 2, x: 24.5, y: 60.5, label: 'ALS / CCT Med Vault & Suction', status: 'SEALED', metric: 'SEALED · 520 mmHg', desc: 'Biometric narcotic vault sealed and logged; onboard wall vacuum verified >= 500 mmHg with sterile tubing.' },
+        { id: 'airway-seat', num: 3, x: 50.0, y: 55.5, label: 'Paramedic Airway Captain Seat', status: 'STOCKED', metric: 'STOCKED · 3-PT', desc: '3-point swivel restraint inspected; intubation roll, BVM, and waveform EtCO2 sampling lines staged within arm’s reach.' },
+        { id: 'zoll-monitor', num: 4, x: 24.5, y: 70.5, label: 'Zoll X Series Cardiac Monitor', status: 'PASSED', metric: '98% · SUREPOWER', desc: 'Daily 30J defib self-test passed, 12-lead cable & pads unexpired, SurePower II lithium pack at 98% on dock charger.' },
+        { id: 'ferno-cot', num: 5, x: 50.0, y: 76.0, label: 'Ferno POWER X1 / iN∫X Cot', status: 'LOCKED', metric: 'LOCKED · 96% BATT', desc: 'Powered hydraulics cycled cleanly, Royal Purple mattress & 5-point patient restraint verified, floor antler track latched.' },
+        { id: 'main-o2', num: 6, x: 25.0, y: 81.5, label: 'Main M-Cylinder Medical O2', status: 'FULL', metric: '2,050 PSI · FULL', desc: 'M-cylinder reading 2,050 PSI (minimum dispatch floor 500 PSI), regulator leak-checked, dual wall flowmeters active.' },
+        { id: 'squad-bench', num: 7, x: 74.0, y: 74.5, label: 'EMS Squad Bench & Trauma Bay', status: 'SECURED', metric: 'SECURED · 2× BELTS', desc: 'Dual 4-point crew restraint harnesses inspected; under-bench trauma dressings, splints, and linen packs sealed.' }
+      ],
+      'brc-cabin-top-down': [
+        { id: 'cab-mdt', num: 1, x: 50.0, y: 27.5, label: 'Cab MDT & BRC Tactical Radio', status: 'ONLINE', metric: 'BRC 3:00 · P25 LOCKED', desc: 'Black Rock City EMS dispatch MDT and P25 encrypted radio locked on Sector 3:00 & Esplanade.' },
+        { id: 'playa-cooler', num: 2, x: 22.0, y: 52.0, label: 'Playa Saline & Hydration Cooler', status: 'CHILLED', metric: '42°F · 12× LR / NS', desc: 'Dust-sealed medical hydration cooler stocked with chilled IV saline, lactated Ringers, and ice packs for desert heat care.' },
+        { id: 'airway-seat', num: 3, x: 50.0, y: 56.0, label: 'Paramedic Airway Captain Seat', status: 'STOCKED', metric: 'STOCKED · 3-PT', desc: 'Rear-facing airway station with dust-filtered suction, BVM, and rapid respiratory care kit.' },
+        { id: 'zoll-monitor', num: 4, x: 22.5, y: 72.0, label: 'Zoll X Series Cardiac Monitor', status: 'PASSED', metric: '98% · FIELD READY', desc: 'Daily 30J defib self-test passed; 12-lead ECG, SpO2, NIBP, and EtCO2 verified on shock-isolated dock.' },
+        { id: 'ferno-cot', num: 5, x: 50.0, y: 78.0, label: 'Ferno POWER X1 / iN∫X Cot', status: 'LOCKED', metric: 'LOCKED · 96% BATT', desc: 'Powered undercarriage verified with dust-boot seals, Royal Purple mattress, and 5-point restraint latched.' },
+        { id: 'main-o2', num: 6, x: 23.0, y: 83.0, label: 'Main M-Cylinder Medical O2', status: 'FULL', metric: '2,020 PSI · FULL', desc: 'Primary M-cylinder verified at 2,020 PSI with dust-cap protected wall outlets and spare portable D-cylinders.' },
+        { id: 'squad-bench', num: 7, x: 75.5, y: 76.5, label: 'BRC Squad Bench & Trauma Packs', status: 'SECURED', metric: 'SECURED · 2× BELTS', desc: 'Dual crew restraint harnesses buckled; Royal Event Medical MOLLE jump packs staged beneath bench.' }
+      ]
+    };
+
+    // Attempt live spec/hotspots.json sync when served over HTTP(S) without triggering file:// CORS errors
+    if (window.location.protocol.startsWith('http')) {
+      fetch('../spec/hotspots.json')
+        .then(r => r.ok ? r.json() : null)
+        .then(json => {
+          if (!json) return;
+          if (json.groundPlaneBaselines?.rigs) {
+            Object.entries(json.groundPlaneBaselines.rigs).forEach(([k, v]) => {
+              document.documentElement.style.setProperty(`--baseline-${k}`, `${v.stageTranslateYPx}px`);
+              if (MODES[k]) MODES[k].shadowWidthPct = v.shadowWidthPct;
+            });
+          }
+          ['cabin-top-down', 'brc-cabin-top-down'].forEach(viewKey => {
+            const list = json.views?.[viewKey]?.hotspots;
+            if (Array.isArray(list) && list.length) {
+              HOTSPOTS_DATA[viewKey] = list.map((h, i) => ({
+                id: h.id || `hs-${i+1}`,
+                num: h.index || i + 1,
+                x: h.x ?? 50,
+                y: h.y ?? 50,
+                label: h.title,
+                status: (h.status || 'ready').toUpperCase(),
+                metric: `${h.telemetryValue} · ${h.telemetryUnit}`,
+                desc: h.inspectionChecklist || h.subtitle || ''
+              }));
+            }
+          });
+          renderHotspots();
+        })
+        .catch(() => {});
+    }
+
+    // === FLEET SERVICE MODES (Full Multi-Angle Coverage for ALL 5 Fleets + Event Medical / Playa) ===
+    const MODES = {
+      bls: {
+        key: 'bls',
+        unitId: 'UNIT BLS-14',
+        shift: 'A-SHIFT · SAN MATEO',
+        eyebrow: 'BLS · TYPE II TRANSIT VAN',
+        title: 'Type II Full-Purple Ambulance',
+        chassis: 'Ford Transit',
+        accent: '#A782CA',
+        skyNight: 'radial-gradient(ellipse 85% 65% at 50% 24%, rgba(87,46,114,0.48) 0%, rgba(16,18,24,0.95) 66%, #0E0F11 100%)',
+        horizonX: '0px',
+        baseline: 'var(--baseline-bls)',
+        scale: 0.98,
+        desc: 'Agile high-roof Ford Transit engineered for rapid Bay Area inter-facility transport with Ferno powered cot, mechanical X-ray diagnostics, and onboard O2 manifold.',
+        o2: '1,980 PSI', zoll: 'AED · 100%', ferno: 'LOCKED', fuel: '91% · 340m',
+        badges: ['BadgeFernoGurney.png', 'BadgeO2Tank.png', 'BadgeLightbar.png', 'BadgeMedBag.png'],
+        views: {
+          front: { base: '../cutouts/hero/RoyalVanFront34.png', alt: null, label: 'Front 3/4' },
+          rear: { base: '../cutouts/hero/RoyalVanRear34.png', alt: '../cutouts/hero/RoyalVanRear34DoorsOpen.png', onLabel: 'Open Rear Doors', offLabel: 'Close Rear Doors', label: 'Rear 3/4 · Patient Doors' },
+          side: { base: '../cutouts/hero/RoyalVanSideProfile.png', alt: '../cutouts/hero/RoyalVanMechanicalXRay.png', onLabel: 'Enable X-Ray Sweep', offLabel: 'Show Solid Side', label: 'Side · Mechanical X-Ray', isXray: true },
+          cutaway: { base: '../cutouts/hero/RoyalVanCabinTopDown.png', alt: '../cutouts/hero/RoyalVanTopDown.png', onLabel: 'Show Roof On', offLabel: 'Show Bay Cutaway', label: 'Type II Bay Cutaway', hasHotspots: true }
+        }
+      },
+      als: {
+        key: 'als',
+        unitId: 'UNIT ALS-42',
+        shift: 'A-SHIFT · OAKLAND',
+        eyebrow: 'ALS · TYPE III OLD BOX (LEGACY)',
+        title: 'Type III Old Box (Legacy)',
+        chassis: 'Ford E-450',
+        accent: '#E55353',
+        skyNight: 'radial-gradient(ellipse 85% 65% at 50% 22%, rgba(180,62,78,0.28) 0%, rgba(47,25,59,0.72) 44%, #0E0F11 100%)',
+        horizonX: '-16px',
+        baseline: 'var(--baseline-als)',
+        desc: 'Type III Old Box — Legacy White & Purple Livery (Royal’s legacy modular box, distinct from current all-purple Type III boxes), equipped with Zoll X Series 12-lead ECG/defib, ALS vault, and Ferno POWER X1 cot.',
+        o2: '2,050 PSI', zoll: '98% · OK', ferno: 'LOCKED', fuel: '86% · 312m',
+        badges: ['BadgeZollMonitor.png', 'BadgeFernoGurney.png', 'BadgeO2Tank.png', 'BadgeLightbar.png'],
+        views: {
+          front: { base: '../cutouts/hero/RoyalBoxFront34.png', alt: null, label: 'Front 3/4' },
+          rear: { base: '../cutouts/hero/RoyalBoxRear34.png', alt: '../cutouts/hero/RoyalBoxRear34DoorsOpen.png', onLabel: 'Open Rear Doors', offLabel: 'Close Rear Doors', label: 'Rear 3/4 · Patient Doors' },
+          side: { base: '../cutouts/hero/RoyalBoxSideProfile.png', alt: '../cutouts/hero/RoyalBoxMechanicalXRay.png', onLabel: 'Enable X-Ray Sweep', offLabel: 'Show Solid Side', label: 'Side · Mechanical X-Ray', isXray: true },
+          cutaway: { base: '../cutouts/hero/RoyalBoxCabinTopDown.png', alt: '../cutouts/hero/RoyalBoxTopDown.png', onLabel: 'Show Roof On', offLabel: 'Show Bay Cutaway', label: 'Patient Bay Cutaway', hasHotspots: true }
+        }
+      },
+      cct: {
+        key: 'cct',
+        unitId: 'UNIT CCT-07',
+        shift: 'A-SHIFT · SAN FRANCISCO',
+        eyebrow: 'CCT · CRITICAL CARE RN',
+        title: 'Type III All-Purple CCT Box',
+        chassis: 'Ford E-450',
+        accent: '#B58CE0',
+        skyNight: 'radial-gradient(ellipse 85% 65% at 50% 22%, rgba(130,96,162,0.52) 0%, rgba(47,25,59,0.82) 48%, #0E0F11 100%)',
+        horizonX: '-32px',
+        baseline: 'var(--baseline-cct)',
+        desc: 'Flagship all-purple ICU-on-wheels configured for portable transport ventilator management, multi-channel IV pumps, invasive lines, and CCT-RN care.',
+        o2: '2,100 PSI', zoll: '100% · 12L', ferno: 'LOCKED', fuel: '79% · 288m',
+        badges: ['BadgeVentilator.png', 'BadgeZollMonitor.png', 'BadgeFernoGurney.png', 'BadgeO2Tank.png'],
+        views: {
+          front: { base: '../cutouts/hero/RoyalCCTBoxFront34.png', alt: null, label: 'Front 3/4' },
+          rear: { base: '../cutouts/hero/RoyalCCTBoxRear34.png', alt: '../cutouts/hero/RoyalCCTBoxRear34DoorsOpen.png', onLabel: 'Open Rear Doors', offLabel: 'Close Rear Doors', label: 'Rear 3/4 · CCT ICU Bay' },
+          side: { base: '../cutouts/hero/RoyalCCTBoxSideProfile.png', alt: null, label: 'Orthographic Side Profile' },
+          cutaway: { base: '../cutouts/hero/RoyalCCTBoxCabinTopDown.png', alt: '../cutouts/hero/RoyalCCTBoxTopDown.png', onLabel: 'Show Roof On', offLabel: 'Show CCT Cutaway', label: 'CCT Patient Bay Cutaway', hasHotspots: true }
+        }
+      },
+      nicu: {
+        key: 'nicu',
+        unitId: 'UNIT NICU-02',
+        shift: 'STORK TEAM · STANFORD / UCSF',
+        eyebrow: 'NICU · NEONATAL STORK UNIT',
+        title: 'NICU Specialty Stork Box',
+        chassis: 'Ford E-450',
+        accent: '#D5B3F5',
+        skyNight: 'radial-gradient(ellipse 85% 65% at 52% 24%, rgba(168,124,214,0.46) 0%, rgba(56,28,76,0.82) 48%, #0E0F11 100%)',
+        horizonX: '-46px',
+        baseline: 'var(--baseline-nicu)',
+        scale: 1.06,
+        desc: 'Climate-stabilized neonatal transport box carrying high-frequency transport isolette incubator, blended O2/medical air cylinders, and NICU RN + RT crew.',
+        o2: '2,080 PSI', zoll: '99% · NEO', ferno: 'ISOLETTE', fuel: '94% · 352m',
+        badges: ['BadgeIsolette.png', 'BadgeVentilator.png', 'BadgeZollMonitor.png', 'BadgeO2Tank.png'],
+        views: {
+          front: { base: '../cutouts/hero/RoyalNICUFront34.png', alt: null, label: 'Front 3/4' },
+          rear: { base: '../cutouts/hero/RoyalNICURear34.png', alt: '../cutouts/hero/RoyalNICURear34DoorsOpen.png', onLabel: 'Open Rear Doors', offLabel: 'Close Rear Doors', label: 'Rear 3/4 · Isolette Bay' },
+          side: { base: '../cutouts/hero/RoyalNICUSideProfile.png', alt: null, label: 'Orthographic Side Profile' },
+          cutaway: { base: '../cutouts/hero/RoyalNICUCabinTopDown.png', alt: '../cutouts/hero/RoyalNICUTopDown.png', onLabel: 'Show Roof On', offLabel: 'Show NICU Cutaway', label: 'NICU Isolette Cutaway', hasHotspots: true }
+        }
+      },
+      ucsf: {
+        key: 'ucsf',
+        unitId: 'UNIT UCSF-P1',
+        shift: 'BENIOFF CHILDREN’S · SF / OAK',
+        eyebrow: 'UCSF · PEDIATRIC CCT',
+        title: "UCSF Benioff Children's CCT Box",
+        chassis: 'Ford E-450',
+        accent: '#4F93E8',
+        skyNight: 'radial-gradient(ellipse 85% 65% at 50% 22%, rgba(42,90,140,0.58) 0%, rgba(20,34,58,0.86) 52%, #0E0F11 100%)',
+        horizonX: '-60px',
+        baseline: 'var(--baseline-ucsf)',
+        scale: 0.99,
+        desc: 'Co-branded pediatric critical care transport unit serving UCSF Benioff Children’s Hospitals across San Francisco and Oakland.',
+        o2: '2,040 PSI', zoll: '97% · PED', ferno: 'LOCKED', fuel: '88% · 324m',
+        badges: ['BadgeIsolette.png', 'BadgeZollMonitor.png', 'BadgeFernoGurney.png', 'BadgeVentilator.png'],
+        views: {
+          front: { base: '../cutouts/hero/RoyalUCSFFront34.png', alt: null, label: 'Front 3/4' },
+          rear: { base: '../cutouts/hero/RoyalUCSFRear34.png', alt: '../cutouts/hero/RoyalUCSFRear34DoorsOpen.png', onLabel: 'Open Rear Doors', offLabel: 'Close Rear Doors', label: 'Rear 3/4 · Pediatric Bay' },
+          side: { base: '../cutouts/hero/RoyalUCSFSideProfile.png', alt: null, label: 'Orthographic Side Profile' },
+          cutaway: { base: '../cutouts/hero/RoyalUCSFCabinTopDown.png', alt: '../cutouts/hero/RoyalUCSFTopDown.png', onLabel: 'Show Roof On', offLabel: 'Show Peds Cutaway', label: 'Pediatric Bay Cutaway', hasHotspots: true }
+        }
+      },
+      event: {
+        key: 'event',
+        unitId: 'UNIT B-3',
+        shift: 'BRC EMS · 3:00 & ESPLANADE',
+        eyebrow: 'BURNING MAN · BLACK ROCK CITY EMS',
+        title: 'Official Black Rock City EMS Ambulance (B-3)',
+        chassis: 'Ford E-350 Type II',
+        accent: '#E8CE44',
+        skyNight: 'radial-gradient(circle at 52% 28%, rgba(232, 206, 68, 0.24), rgba(67, 32, 91, 0.72) 48%, rgba(14, 15, 17, 0.98) 80%)',
+        horizonX: '-74px',
+        baseline: 'var(--baseline-brc)',
+        scale: 0.99,
+        desc: 'Official 2025 Burning Man Black Rock City EMS raised-roof Ford E-350 ambulance (Unit B-3 · 1,390 patients / 15 days) featuring golden-yellow diagonal wrap, BRC/Royal crest, Ferno cot, Zoll X Series, and chilled Playa saline cooler.',
+        o2: '2,020 PSI', zoll: '98% · FIELD', ferno: 'LOCKED', fuel: '84% · 290m',
+        subs: { o2: 'M-Cylinder · Full', zoll: 'Field Monitor Ready', fernoLbl: 'Ferno POWER X1', ferno: '96% Battery · Sealed', fuelLbl: 'Diesel / BRC', fuel: 'Ford E-350 · Raised Roof', parkBanner: 'AVAILABLE · BLACK ROCK CITY' },
+        badges: ['BadgeMedBag.png', 'BadgeRadioDispatch.png', 'BadgeZollMonitor.png', 'BadgeFernoGurney.png'],
+        hotspotView: 'brc-cabin-top-down',
+        views: {
+          front: { base: '../cutouts/hero/RoyalBRCFront34.png', alt: null, label: 'Front 3/4 · Unit B-3' },
+          rear: { base: '../cutouts/hero/RoyalBRCRear34.png', alt: '../cutouts/hero/RoyalBRCRear34DoorsOpen.png', onLabel: 'Open Rear Doors', offLabel: 'Close Rear Doors', label: 'Rear 3/4 · BRC Patient Doors' },
+          side: { base: '../cutouts/hero/RoyalBRCSideProfile.png', alt: null, label: 'Orthographic Side Profile' },
+          cutaway: { base: '../cutouts/hero/RoyalBRCCabinTopDown.png', alt: '../cutouts/hero/RoyalBRCTopDown.png', onLabel: 'Show Roof Crest', offLabel: 'Show BRC Bay Cutaway', label: 'BRC Patient Bay Cutaway', hasHotspots: true }
+        }
+      }
+    };
+
+    const PRETRIP_ITEMS = [
+      { id: 'ferno', img: '../cutouts/badges/BadgeFernoGurney.png', name: 'Ferno POWER X1 Cot', note: 'Hydraulics, 96% battery & track lock', checked: true },
+      { id: 'zoll', img: '../cutouts/badges/BadgeZollMonitor.png', name: 'Zoll X Series Monitor', note: '30J defib self-test & 12-lead cables', checked: true },
+      { id: 'o2', img: '../cutouts/badges/BadgeO2Tank.png', name: 'Main M-Cylinder O2', note: '2,050 PSI verified, leak check clear', checked: true },
+      { id: 'lightbar', img: '../cutouts/badges/BadgeLightbar.png', name: 'SAE Class 1 Lightbar', note: 'Primary crimson/amber & wail siren', checked: true },
+      { id: 'engine', img: '../cutouts/badges/BadgeDieselEngine.png', name: 'V8 Turbo-Diesel & Fluids', note: 'Oil, coolant, DEF 88%, no fault codes', checked: false },
+      { id: 'brakes', img: '../cutouts/badges/BadgeBrakeCaliper.png', name: 'Heavy-Duty Brakes & Tires', note: 'Pads 82%, 80 PSI dual rear wheels', checked: false }
+    ];
+
+    // === STATE ===
+    const state = {
+      mode: 'als',
+      view: 'front',
+      altOn: false,
+      drawer: 'fleet',
+      gear: 'P',
+      code3: false,
+      shore: true,
+      bayLed: true,
+      bayTemp: 70,
+      cabTemp: 68,
+      bayFan: 3,
+      activeHotspot: 'ferno-cot',
+      theme: 'obsidian'
+    };
+
+    // === ELEMENTS ===
+    const elRigStack = document.getElementById('rig-stack');
+    const elLayerWrap = document.getElementById('rig-layer-wrap');
+    const elImgBase = document.getElementById('rig-img-base');
+    const elImgAlt = document.getElementById('rig-img-alt');
+    const elViewport = document.getElementById('rig-viewport');
+    const elAltBtn = document.getElementById('stage-alt-btn');
+    const elAltLabel = document.getElementById('stage-alt-label');
+    const elXrayBar = document.getElementById('xray-bar');
+    const elXraySlider = document.getElementById('xray-slider');
+    const elXrayPct = document.getElementById('xray-pct');
+    const elHotspotLayer = document.getElementById('hotspot-layer');
+    const elLockout = document.getElementById('nhtsa-lockout');
+
+    function updateAtmosphere() {
+      const m = MODES[state.mode];
+      document.documentElement.style.setProperty('--mode-accent', m.accent);
+      document.getElementById('bay-horizon').style.transform = `translateX(${m.horizonX})`;
+      const atmo = document.getElementById('stage-atmosphere');
+      if (state.theme === 'obsidian') {
+        atmo.style.background = m.skyNight;
+      } else {
+        atmo.style.background = '';
+      }
+    }
+
+    function applyMode(key, animate = true) {
+      state.mode = key;
+      const m = MODES[key];
+      document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === key));
+      updateAtmosphere();
+
+      const update = () => {
+        document.getElementById('top-unit-id').textContent = m.unitId;
+        document.getElementById('top-shift').textContent = m.shift;
+        document.getElementById('stage-rig-label').textContent = m.title;
+        document.getElementById('fleet-chassis-tag').textContent = m.chassis;
+        document.getElementById('fleet-desc').textContent = m.desc;
+        document.getElementById('top-o2').textContent = m.o2;
+        document.getElementById('m-o2').textContent = m.o2;
+        document.getElementById('m-zoll').textContent = m.zoll;
+        document.getElementById('m-ferno').textContent = m.ferno;
+        document.getElementById('m-fuel').textContent = m.fuel;
+        const subs = m.subs || { o2: 'M-Cylinder · Full', zoll: 'Self-Test Passed', fernoLbl: 'Ferno POWER X1', ferno: '96% Battery', fuelLbl: 'Diesel / DEF', fuel: 'V8 Turbo-Diesel' };
+        document.getElementById('m-o2-sub').textContent = subs.o2;
+        document.getElementById('m-zoll-sub').textContent = subs.zoll;
+        document.getElementById('m-ferno-lbl').textContent = subs.fernoLbl;
+        document.getElementById('m-ferno-sub').textContent = subs.ferno;
+        document.getElementById('m-fuel-lbl').textContent = subs.fuelLbl;
+        document.getElementById('m-fuel-sub').textContent = subs.fuel;
+        updateDispatchBanner();
+        document.getElementById('fleet-badges').innerHTML = m.badges
+          .map(b => `<img src="../cutouts/badges/${b}" alt="${b.replace('.png','')}" />`).join('');
+
+        if (state.drawer === 'fleet') {
+          document.getElementById('drawer-eyebrow').textContent = m.eyebrow;
+        }
+        renderHotspots();
+        applyView(state.view, false);
+        const s = state.view === 'front' ? (m.scale || 1) : 1;
+        elRigStack.style.transform = `translateY(${m.baseline}) scale(${s})`;
+        elRigStack.classList.remove('shifting');
+        // Subtle Rivian suspension settle animation
+        elRigStack.classList.add('suspension-drop');
+        setTimeout(() => elRigStack.classList.remove('suspension-drop'), 220);
+      };
+
+      if (animate) {
+        elRigStack.classList.add('shifting');
+        setTimeout(update, 160);
+      } else {
+        update();
+      }
+    }
+
+    function applyView(viewKey, resetAlt = true) {
+      state.view = viewKey;
+      if (resetAlt) state.altOn = (viewKey === 'side' && Boolean(MODES[state.mode].views.side.isXray));
+      const v = MODES[state.mode].views[viewKey];
+
+      elViewport.setAttribute('data-view', viewKey);
+      document.querySelectorAll('.view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewKey));
+      document.getElementById('stage-view-label').textContent = v.label;
+
+      elImgBase.src = v.base;
+      elImgAlt.src = v.alt || v.base;
+
+      elLayerWrap.classList.remove('show-alt', 'xray-sweep');
+      elXrayBar.classList.remove('visible');
+      elHotspotLayer.classList.remove('visible');
+
+      if (v.alt) {
+        elAltBtn.style.display = 'inline-flex';
+        syncAltState();
+      } else {
+        elAltBtn.style.display = 'none';
+      }
+
+      if (v.hasHotspots && !state.altOn) {
+        elHotspotLayer.classList.add('visible');
+      }
+      syncQuickTiles();
+    }
+
+    function syncAltState() {
+      const v = MODES[state.mode].views[state.view];
+      if (!v.alt) return;
+
+      elLayerWrap.classList.remove('show-alt', 'xray-sweep');
+      if (v.isXray) {
+        if (state.altOn) {
+          elLayerWrap.classList.add('xray-sweep');
+          elXrayBar.classList.add('visible');
+        } else {
+          elXrayBar.classList.remove('visible');
+        }
+      } else {
+        elLayerWrap.classList.toggle('show-alt', state.altOn);
+      }
+
+      if (v.hasHotspots) {
+        elHotspotLayer.classList.toggle('visible', !state.altOn);
+      }
+
+      elAltBtn.classList.toggle('active', state.altOn);
+      elAltBtn.setAttribute('aria-pressed', String(state.altOn));
+      elAltLabel.textContent = state.altOn ? v.offLabel : v.onLabel;
+      syncQuickTiles();
+    }
+
+    function syncQuickTiles() {
+      const doorsOpen = state.view === 'rear' && state.altOn;
+      document.getElementById('q-doors').classList.toggle('on', doorsOpen);
+      document.getElementById('q-doors-val').textContent = doorsOpen ? 'Open' : 'Closed';
+
+      const xrayActive = state.view === 'side' && state.altOn && Boolean(MODES[state.mode].views.side.isXray);
+      document.getElementById('q-xray').classList.toggle('on', xrayActive);
+      document.getElementById('q-xray-val').textContent = xrayActive ? 'Sweep Active' : 'X-Ray Off';
+    }
+
+    // Drawer Switching + NHTSA Moving-Vehicle Lockout Check
+    const DRAWER_META = {
+      fleet: () => ({ eyebrow: MODES[state.mode].eyebrow, title: 'Unit Overview' }),
+      hvac: () => ({ eyebrow: 'DUAL-ZONE CLINICAL CLIMATE', title: 'Cab & Bay HVAC' }),
+      pretrip: () => ({ eyebrow: 'SHIFT READINESS · PARK ONLY', title: 'Pre-Trip Inspection' }),
+      clinical: () => ({ eyebrow: 'PATIENT COMPARTMENT · PARK ONLY', title: 'Clinical Hotspots' })
+    };
+
+    function openDrawer(key) {
+      state.drawer = key;
+      document.querySelectorAll('.dock-btn[data-drawer]').forEach(b => b.classList.toggle('active', b.dataset.drawer === key));
+      document.querySelectorAll('.drawer-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${key}`));
+      const meta = DRAWER_META[key]();
+      document.getElementById('drawer-eyebrow').textContent = meta.eyebrow;
+      document.getElementById('drawer-title').textContent = meta.title;
+
+      if (key === 'clinical' && state.view !== 'cutaway') {
+        applyView('cutaway', true);
+      }
+      checkNhtsaLockout();
+    }
+
+    function checkNhtsaLockout() {
+      const isDriving = state.gear === 'D';
+      const lockedDrawer = state.drawer === 'pretrip' || state.drawer === 'clinical';
+      elLockout.classList.toggle('visible', isDriving && lockedDrawer);
+      elXraySlider.disabled = isDriving;
+
+      // Lock out X-Ray and Roof-Off Cutaway view tabs while moving (>5 mph per NHTSA / spec/03)
+      document.querySelectorAll('.view-tab[data-view="side"], .view-tab[data-view="cutaway"]').forEach(btn => {
+        btn.disabled = isDriving;
+        btn.title = isDriving ? 'Locked in Drive (>5 mph) — Shift to Park (P)' : '';
+      });
+      if (isDriving && (state.view === 'side' || state.view === 'cutaway')) {
+        applyView('front', true);
+      }
+    }
+
+    function setGear(g) {
+      state.gear = g;
+      document.documentElement.setAttribute('data-gear', g);
+      document.querySelectorAll('.gear-btn').forEach(b => {
+        const active = b.dataset.gear === g;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+      const speeds = { P: '0 MPH', R: '4 MPH', N: '0 MPH', D: '38 MPH' };
+      document.getElementById('speed-readout').textContent = speeds[g];
+
+      if (g === 'D' && state.shore) {
+        toggleShore(false);
+      }
+      updateDispatchBanner();
+      checkNhtsaLockout();
+    }
+
+    function updateDispatchBanner() {
+      const el = document.getElementById('dispatch-text');
+      const m = MODES[state.mode];
+      if (state.code3) {
+        el.textContent = state.mode === 'event' ? 'CODE 3 · PLAYA MED RESPONSE · BRC 3:00' : 'CODE 3 · EN ROUTE HIGHLAND TRAUMA · 4 MIN';
+      } else if (state.gear === 'D') {
+        el.textContent = state.mode === 'event' ? 'PATROL · ESPLANADE · BLACK ROCK CITY' : 'IN TRANSIT · I-880 NB · OAKLAND';
+      } else {
+        el.textContent = (m && m.subs && m.subs.parkBanner) ? m.subs.parkBanner : 'AVAILABLE · SAN LEANDRO HQ';
+      }
+    }
+
+    function toggleCode3(force) {
+      state.code3 = typeof force === 'boolean' ? force : !state.code3;
+      document.documentElement.setAttribute('data-code3', state.code3 ? 'on' : 'off');
+      updateDispatchBanner();
+    }
+
+    function toggleShore(force) {
+      state.shore = typeof force === 'boolean' ? force : !state.shore;
+      document.getElementById('callout-shore').classList.toggle('on', state.shore);
+      document.getElementById('callout-shore-txt').textContent = state.shore ? 'Shore Power · Connected' : 'Aux 12V · 98% Battery';
+      document.getElementById('top-power').textContent = state.shore ? 'SHORE 120V' : 'AUX 98%';
+      document.getElementById('q-shore').classList.toggle('on', state.shore);
+      document.getElementById('q-shore-val').textContent = state.shore ? '120V Active' : 'Battery 98%';
+    }
+
+    // === RENDER PRE-TRIP CHECKLIST ===
+    function renderPretrip() {
+      const list = document.getElementById('pretrip-list');
+      list.innerHTML = PRETRIP_ITEMS.map(item => `
+        <div class="check-item ${item.checked ? 'checked' : ''}" data-pt="${item.id}" role="checkbox" aria-checked="${item.checked}" tabindex="0">
+          <img src="${item.img}" alt="${item.name}" />
+          <div class="check-info">
+            <strong>${item.name}</strong>
+            <span>${item.note}</span>
+          </div>
+          <div class="check-box">${item.checked ? '✓' : ''}</div>
+        </div>
+      `).join('');
+
+      const done = PRETRIP_ITEMS.filter(x => x.checked).length;
+      document.getElementById('pretrip-count').textContent = `${done} / ${PRETRIP_ITEMS.length}`;
+      document.getElementById('pretrip-fill').style.width = `${(done / PRETRIP_ITEMS.length) * 100}%`;
+      document.getElementById('pretrip-badge').textContent = done;
+
+      list.querySelectorAll('.check-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const item = PRETRIP_ITEMS.find(x => x.id === el.dataset.pt);
+          if (item) { item.checked = !item.checked; renderPretrip(); }
+        });
+      });
+    }
+
+    // === RENDER CUTAWAY HOTSPOTS ===
+    function getActiveHotspotList() {
+      const viewKey = MODES[state.mode]?.hotspotView || 'cabin-top-down';
+      return HOTSPOTS_DATA[viewKey] || HOTSPOTS_DATA['cabin-top-down'];
+    }
+
+    function selectHotspot(id) {
+      state.activeHotspot = id;
+      const list = getActiveHotspotList();
+      const h = list.find(x => x.id === id) || list[0];
+      if (!h) return;
+
+      document.getElementById('hs-card-tag').textContent = `HOTSPOT #${h.num} · PATIENT BAY`;
+      document.getElementById('hs-card-status').textContent = h.status;
+      document.getElementById('hs-card-title').textContent = h.label;
+      document.getElementById('hs-card-desc').textContent = h.desc;
+      document.getElementById('hs-card-metric').textContent = h.metric;
+
+      document.querySelectorAll('.hs-pin').forEach(p => p.classList.toggle('active', p.dataset.hs === h.id));
+      document.querySelectorAll('.hs-list-btn').forEach(b => b.classList.toggle('active', b.dataset.hs === h.id));
+    }
+
+    function renderHotspots() {
+      const list = getActiveHotspotList();
+      elHotspotLayer.innerHTML = list.map(h => `
+        <button class="hs-pin ${h.id === state.activeHotspot ? 'active' : ''}" style="left:${h.x}%;top:${h.y}%;" data-hs="${h.id}" title="${h.label}">${h.num}</button>
+      `).join('');
+
+      document.getElementById('hs-list').innerHTML = list.map(h => `
+        <button class="hs-list-btn ${h.id === state.activeHotspot ? 'active' : ''}" data-hs="${h.id}">
+          <span class="hs-num">${h.num}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;font-weight:700;">${h.label}</div>
+            <div style="font-size:10.5px;opacity:0.75;">${h.metric}</div>
+          </div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('[data-hs]').forEach(el => {
+        el.addEventListener('click', () => {
+          selectHotspot(el.dataset.hs);
+          if (state.drawer !== 'clinical') openDrawer('clinical');
+        });
+      });
+      selectHotspot(state.activeHotspot);
+    }
+
+    // === EVENT WIRING ===
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.setTheme;
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b === btn));
+        updateAtmosphere();
+      });
+    });
+
+    document.querySelectorAll('.gear-btn').forEach(btn => btn.addEventListener('click', () => setGear(btn.dataset.gear)));
+    document.getElementById('btn-shift-park').addEventListener('click', () => setGear('P'));
+
+    document.querySelectorAll('.dock-btn[data-drawer]').forEach(btn => btn.addEventListener('click', () => openDrawer(btn.dataset.drawer)));
+    document.getElementById('btn-code3').addEventListener('click', () => toggleCode3());
+    document.getElementById('btn-code3-cancel').addEventListener('click', () => toggleCode3(false));
+
+    document.querySelectorAll('.mode-pill').forEach(btn => btn.addEventListener('click', () => applyMode(btn.dataset.mode, true)));
+    document.querySelectorAll('.view-tab').forEach(btn => btn.addEventListener('click', () => applyView(btn.dataset.view, true)));
+
+    elAltBtn.addEventListener('click', () => {
+      state.altOn = !state.altOn;
+      syncAltState();
+    });
+
+    elXraySlider.addEventListener('input', e => {
+      const val = `${e.target.value}%`;
+      document.documentElement.style.setProperty('--xray-pos', val);
+      elXrayPct.textContent = val;
+    });
+
+    document.getElementById('callout-shore').addEventListener('click', () => toggleShore());
+    document.getElementById('q-shore').addEventListener('click', () => toggleShore());
+    document.getElementById('callout-baytemp').addEventListener('click', () => openDrawer('hvac'));
+
+    document.getElementById('q-doors').addEventListener('click', () => {
+      if (state.view !== 'rear') {
+        applyView('rear', true);
+        state.altOn = true;
+        syncAltState();
+      } else {
+        state.altOn = !state.altOn;
+        syncAltState();
+      }
+    });
+
+    document.getElementById('q-xray').addEventListener('click', () => {
+      if (state.view !== 'side') {
+        applyView('side', true);
+      } else if (MODES[state.mode].views.side.isXray) {
+        state.altOn = !state.altOn;
+        syncAltState();
+      }
+    });
+
+    document.getElementById('q-bayled').addEventListener('click', () => {
+      state.bayLed = !state.bayLed;
+      document.getElementById('q-bayled').classList.toggle('on', state.bayLed);
+      document.getElementById('q-bayled-val').textContent = state.bayLed ? 'Clinical 80%' : 'Night Dim 15%';
+    });
+
+    function setTemps(bay, cab) {
+      state.bayTemp = Math.min(86, Math.max(62, bay));
+      state.cabTemp = Math.min(82, Math.max(60, cab));
+      document.getElementById('bay-temp-val').textContent = `${state.bayTemp}°F`;
+      document.getElementById('cab-temp-val').textContent = `${state.cabTemp}°F`;
+      document.getElementById('callout-baytemp-txt').textContent = `Patient Bay · ${state.bayTemp}°F`;
+      document.getElementById('bay-temp-mode').textContent =
+        state.bayTemp >= 78 ? 'NICU / Thermal Protect' : state.bayTemp >= 74 ? 'Trauma Warm' : 'Clinical Comfort';
+    }
+    document.querySelectorAll('[data-temp-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = Number(btn.dataset.delta);
+        if (btn.dataset.tempTarget === 'bay') setTemps(state.bayTemp + d, state.cabTemp);
+        else setTemps(state.bayTemp, state.cabTemp + d);
+      });
+    });
+    document.querySelectorAll('.fan-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fan-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.getElementById('preset-trauma').addEventListener('click', () => setTemps(76, state.cabTemp));
+    document.getElementById('preset-nicu').addEventListener('click', () => setTemps(80, state.cabTemp));
+    document.getElementById('preset-std').addEventListener('click', () => setTemps(70, 68));
+    document.getElementById('preset-hepa').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
+
+    document.getElementById('btn-verify-all').addEventListener('click', () => {
+      PRETRIP_ITEMS.forEach(x => { x.checked = true; });
+      renderPretrip();
+    });
+
+    // Init
+    renderPretrip();
+    renderHotspots();
+    applyMode('als', false);
+  </script>
+</body>
+</html>
